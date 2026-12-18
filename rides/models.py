@@ -10,6 +10,15 @@ class Destinations(models.Model):
     def __str__(self):
         return f"{self.name}"
 
+    class Meta:
+            constraints = [
+                models.UniqueConstraint(
+                    fields = ["name"],
+    
+                    name = "Unique_Destination_Only",
+                ),
+            ]
+
 class available_time_slots(models.Model):
     timeSlots = models.CharField(max_length=50)
 
@@ -44,7 +53,7 @@ class RideRequest(models.Model):
     destination = models.ForeignKey(Destinations, on_delete=models.PROTECT)
     time_slot = models.ForeignKey(available_time_slots, on_delete=models.PROTECT)
     request_time = models.TimeField()
-    request_date = models.DateField()
+    travel_date = models.DateField()
     status = models.CharField(max_length=20, choices=Status ,default=Status.WAITING)
     cab = models.ForeignKey(Cab, on_delete=models.PROTECT, blank=True, related_name="passengers", null=True)
 
@@ -56,6 +65,15 @@ class RideRequest(models.Model):
         except ValueError:
             return 0
         return min(year,5)
-    
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields = ["destination","time_slot","travel_date","user"],
+
+                condition = models.Q(status = "WAITING"),
+
+                name = "one_waiting_request_per_trip_only",
+            ),
+        ]
 
 
