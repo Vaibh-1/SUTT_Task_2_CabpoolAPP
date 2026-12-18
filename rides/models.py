@@ -1,4 +1,6 @@
 from django.db import models
+from django.conf import settings
+from django.utils import timezone
 
 # Create your models here.
 
@@ -37,16 +39,23 @@ class RideRequest(models.Model):
     class Status(models.TextChoices):
         WAITING = "WAITING"
         ASSIGNED = "ASSIGNED"
-        CANCEL = "CANCEL", 
-    name = models.CharField(max_length=100)
+        CANCEL = "CANCEL"
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     destination = models.ForeignKey(Destinations, on_delete=models.PROTECT)
     time_slot = models.ForeignKey(available_time_slots, on_delete=models.PROTECT)
-    year = models.IntegerField()
     request_time = models.TimeField()
     request_date = models.DateField()
     status = models.CharField(max_length=20, choices=Status ,default=Status.WAITING)
     cab = models.ForeignKey(Cab, on_delete=models.PROTECT, blank=True, related_name="passengers", null=True)
 
-
+    def academic_year(self):
+        today = timezone.localdate()
+        try:
+            year = today.year - int(self.user.email[1:5])
+            if(today.month>=8): year +=1 
+        except ValueError:
+            return 0
+        return min(year,5)
+    
 
 
