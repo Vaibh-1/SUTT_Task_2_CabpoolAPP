@@ -1,0 +1,52 @@
+from django.db import models
+
+# Create your models here.
+
+class Destinations(models.Model):
+    name = models.CharField(max_length=50)
+
+    def __str__(self):
+        return f"{self.name}"
+
+class available_time_slots(models.Model):
+    timeSlots = models.CharField(max_length=50)
+
+    def __str__(self):
+            return f"{self.timeSlots}"
+
+class Cab(models.Model):
+    class Status(models.TextChoices):
+        OPEN = "OPEN", "Open"
+        DISPATCHED = "DISPATCHED", "Dispatched"
+
+    driver_name = models.CharField(max_length=100)
+    seats = models.PositiveIntegerField()
+    destination = models.ForeignKey(Destinations, on_delete=models.PROTECT)
+    travel_date = models.DateField()
+    time_slot = models.ForeignKey(available_time_slots, on_delete=models.PROTECT)          # same as in RideRequest
+    fare = models.DecimalField(max_digits=8, decimal_places=2)
+    status = models.CharField(max_length=20, choices=Status ,default=Status.OPEN)
+
+    def __str__(self):
+        return f"{self.driver_name} headed to {self.destination} on {self.travel_date}"    
+    
+    def seats_filled(self):
+        return self.passengers.count()
+
+class RideRequest(models.Model):
+    class Status(models.TextChoices):
+        WAITING = "WAITING"
+        ASSIGNED = "ASSIGNED"
+        CANCEL = "CANCEL", 
+    name = models.CharField(max_length=100)
+    destination = models.ForeignKey(Destinations, on_delete=models.PROTECT)
+    time_slot = models.ForeignKey(available_time_slots, on_delete=models.PROTECT)
+    year = models.IntegerField()
+    request_time = models.TimeField()
+    request_date = models.DateField()
+    status = models.CharField(max_length=20, choices=Status ,default=Status.WAITING)
+    cab = models.ForeignKey(Cab, on_delete=models.PROTECT, blank=True, related_name="passengers", null=True)
+
+
+
+
