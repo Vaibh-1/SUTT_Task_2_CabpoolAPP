@@ -1,22 +1,19 @@
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
-
+from django.db.models.functions import Lower
 # Create your models here.
 
 class Destinations(models.Model):
-    name = models.CharField(max_length=50)
+    name = models.CharField(max_length=50, unique=True)
 
     def __str__(self):
         return f"{self.name}"
-
+# Delhi blocks delhi from getting into the database
     class Meta:
             constraints = [
-                models.UniqueConstraint(
-                    fields = ["name"],
-    
-                    name = "Unique_Destination_Only",
-                ),
+                models.UniqueConstraint(Lower("Name")),
+                name = "unique_destinations_only"
             ]
 
 class available_time_slots(models.Model):
