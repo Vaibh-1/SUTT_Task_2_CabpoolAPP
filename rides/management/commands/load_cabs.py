@@ -47,6 +47,6 @@ class Command(BaseCommand):
                         }
                     )
 
-            except (ValueError,KeyError,Destinations.DoesNotExist,available_time_slots.DoesNotExist,ValidationError):
-                self.stdout.write(self.style.WARNING(f"The row no {data} is wrong"))
+            except (ValueError,KeyError,Destinations.DoesNotExist,available_time_slots.DoesNotExist,ValidationError) as e:
+                self.stdout.write(self.style.WARNING(f"The row {data} is wrong becuase {e}")) 
         self.stdout.write(self.style.SUCCESS("done"))

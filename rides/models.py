@@ -43,7 +43,7 @@ class Cab(models.Model):
     status = models.CharField(max_length=20, choices=Status ,default=Status.OPEN)
 
     def __str__(self):
-        return f"{self.driver_name} headed to {self.destination} on {self.travel_date}"    
+        return f"{self.driver_name} headed to {self.destination} on {self.travel_date} at {self.time_slot}"    
     
     def seats_filled(self):
         return self.passengers.count()
