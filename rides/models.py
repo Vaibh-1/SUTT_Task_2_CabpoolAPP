@@ -3,6 +3,8 @@ from django.conf import settings
 from django.utils import timezone
 from django.db.models.functions import Lower
 from django.core.exceptions import ValidationError
+from django.db.models.signals import pre_delete
+from django.dispatch import receiver
 # Create your models here.
 
 class Destinations(models.Model):
@@ -58,7 +60,7 @@ class RideRequest(models.Model):
     request_time = models.TimeField()
     travel_date = models.DateField(validators=[no_past_date])
     status = models.CharField(max_length=20, choices=Status ,default=Status.WAITING)
-    cab = models.ForeignKey(Cab, on_delete=models.PROTECT, blank=True, related_name="passengers", null=True)
+    cab = models.ForeignKey(Cab, on_delete=models.SET_NULL, blank=True, related_name="passengers", null=True)
 
     def academic_year(self):
         today = timezone.localdate()
@@ -78,5 +80,8 @@ class RideRequest(models.Model):
                 name = "one_waiting_request_per_trip_only",
             ),
         ]
+@receiver(pre_delete, sender=Cab)
+def changing_status_on_deletintg_cab(sender, instance, **kwargs):
+     instance.passengers.update(status = RideRequest.Status.WAITING) 
 
 
