@@ -1,0 +1,14 @@
+[
+  {"driver_name": "Ramesh Kumar", "seats": 4, "destination": "Jaipur", "travel_date": "2027-01-05", "time_slot": "Morning", "fare": "450.00", "status": "OPEN"},
+  {"driver_name": "Suresh Yadav", "seats": 6, "destination": "Delhi", "travel_date": "2027-01-05", "time_slot": "Morning", "fare": "900.00", "status": "OPEN"},
+  {"driver_name": "Mahesh Singh", "seats": 4, "destination": "Jaipur", "travel_date": "2027-01-06", "time_slot": "Afternoon", "fare": "400.00", "status": "OPEN"},
+  {"driver_name": "Dinesh Sharma", "seats": 4, "destination": "Jaipur", "travel_date": "2027-01-07", "time_slot": "Morning", "fare": "150.00", "status": "DISPATCHED"},
+
+  {"driver_name": "Ramesh Kumar", "seats": 4, "destination": "Jaipur", "travel_date": "2027-01-05", "time_slot": "Morning", "fare": "450.00", "status": "OPEN"},
+  {"driver_name": "Old Driver", "seats": 4, "destination": "Jaipur", "travel_date": "2025-03-01", "time_slot": "Morning", "fare": "450.00", "status": "OPEN"},
+  {"driver_name": "Bad Date", "seats": 4, "destination": "Delhi", "travel_date": "2027-02-30", "time_slot": "Morning", "fare": "900.00", "status": "OPEN"},
+  {"driver_name": "Negative Seats", "seats": -2, "destination": "Delhi", "travel_date": "2027-01-09", "time_slot": "Morning", "fare": "900.00", "status": "OPEN"},
+  {"driver_name": "Text Fare", "seats": 4, "destination": "Delhi", "travel_date": "2027-01-09", "time_slot": "Morning", "fare": "cheap", "status": "OPEN"},
+  {"driver_name": "Bad Status", "seats": 4, "destination": "Delhi", "travel_date": "2027-01-09", "time_slot": "Morning", "fare": "900.00", "status": "CANCELLED"},
+  {"driver_name": "No Destination", "seats": 4, "travel_date": "2027-01-11", "time_slot": "Afternoon", "fare": "300.00", "status": "OPEN"}
+]

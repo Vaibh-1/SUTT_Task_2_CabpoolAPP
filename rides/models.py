@@ -2,6 +2,7 @@ from django.db import models
 from django.conf import settings
 from django.utils import timezone
 from django.db.models.functions import Lower
+from django.core.exceptions import ValidationError
 # Create your models here.
 
 class Destinations(models.Model):
@@ -12,8 +13,8 @@ class Destinations(models.Model):
 # Delhi blocks delhi from getting into the database
     class Meta:
             constraints = [
-                models.UniqueConstraint(Lower("Name")),
-                name = "unique_destinations_only"
+                models.UniqueConstraint(Lower("name"),
+                name = "unique_destinations_only"),
             ]
 
 class available_time_slots(models.Model):
@@ -21,6 +22,10 @@ class available_time_slots(models.Model):
 
     def __str__(self):
             return f"{self.timeSlots}"
+
+def no_past_date(travel_date):
+    if(travel_date<timezone.localdate()):
+         raise ValidationError("Past Date removed")
 
 class Cab(models.Model):
     class Status(models.TextChoices):
@@ -30,7 +35,7 @@ class Cab(models.Model):
     driver_name = models.CharField(max_length=100)
     seats = models.PositiveIntegerField()
     destination = models.ForeignKey(Destinations, on_delete=models.PROTECT)
-    travel_date = models.DateField()
+    travel_date = models.DateField(validators=[no_past_date])
     time_slot = models.ForeignKey(available_time_slots, on_delete=models.PROTECT)          # same as in RideRequest
     fare = models.DecimalField(max_digits=8, decimal_places=2)
     status = models.CharField(max_length=20, choices=Status ,default=Status.OPEN)
@@ -40,6 +45,7 @@ class Cab(models.Model):
     
     def seats_filled(self):
         return self.passengers.count()
+    
 
 class RideRequest(models.Model):
     class Status(models.TextChoices):
@@ -50,7 +56,7 @@ class RideRequest(models.Model):
     destination = models.ForeignKey(Destinations, on_delete=models.PROTECT)
     time_slot = models.ForeignKey(available_time_slots, on_delete=models.PROTECT)
     request_time = models.TimeField()
-    travel_date = models.DateField()
+    travel_date = models.DateField(validators=[no_past_date])
     status = models.CharField(max_length=20, choices=Status ,default=Status.WAITING)
     cab = models.ForeignKey(Cab, on_delete=models.PROTECT, blank=True, related_name="passengers", null=True)
 
