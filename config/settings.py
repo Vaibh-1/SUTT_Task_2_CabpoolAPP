@@ -115,8 +115,9 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 SITE_ID = 1
-LOGIN_REDIRECT_URL = "/"
-LOGOUT_REDIRECT_URL = "/"
+LOGIN_REDIRECT_URL = "after_login"
+LOGOUT_REDIRECT_URL = "/home"
+LOGIN_URL = "home"
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/

@@ -22,5 +22,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("accounts/",include("allauth.urls")),
     path("", views.home, name="home"),
-    path("bits-only/", views.bits_login_only, name="bits_login_only"),    
+    path("bits-only/", views.bits_login_only, name="bits_login_only"),
+    path("student/",views.student_page,name = "student_page"),
+    path("coordinator/",views.coordinator_page,name = "coordinator_page"),   
+    path("after_login/",views.after_login,name = "after_login")
 ]
