@@ -8,4 +8,4 @@ class BitsOnlyAdapter(DefaultSocialAccountAdapter):
         if email.endswith("@pilani.bits-pilani.ac.in"):
             pass
         else:
-            raise ImmediateHttpResponse(redirect("/")) # ill make it redirect to a page which shows please use your bits email id and a option to login again
+            raise ImmediateHttpResponse(redirect("bits_login_only")) # ill make it redirect to a page which shows please use your bits email id and a option to login again
