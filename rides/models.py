@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db.models.signals import pre_delete
 from django.dispatch import receiver
 from django.core.validators import RegexValidator
+from django.db.models import Q
 # Create your models here.
 
 class Destinations(models.Model):
@@ -71,7 +72,13 @@ class RideRequest(models.Model):
             if(today.month>=8): year +=1 
         except ValueError:
             return 0
-        return min(year,5)
+        return year
+    def waiting_order(self):
+        if self.status == RideRequest.Status.WAITING:
+            total_waiting_requests = RideRequest.objects.filter(travel_date = self.travel_date,destination = self.destination,time_slot = self.time_slot,status = RideRequest.Status.WAITING).count()
+            order_in_requests = RideRequest.objects.filter(Q(user__studentdetails__joining_year__lt=self.user.studentdetails.joining_year) | Q(request_time__lt=self.request_time,user__studentdetails__joining_year=self.user.studentdetails.joining_year), status = RideRequest.Status.WAITING,travel_date = self.travel_date,destination = self.destination,time_slot = self.time_slot).count()+1
+            return {"total_waiting_requests":total_waiting_requests, "order_in_requests":order_in_requests}
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
@@ -107,3 +114,4 @@ class StudentDetails(models.Model):
     mobile_no = models.CharField(max_length=10, validators=[RegexValidator(r"^[6-9]\d{9}$", "give valid phone number")],)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     hostel = models.CharField(max_length=20, choices=Hostels)  
+    joining_year = models.IntegerField()

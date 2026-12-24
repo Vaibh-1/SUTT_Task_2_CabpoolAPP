@@ -3,6 +3,13 @@
 {% block title %}Student | CabPool{% endblock %}
 
 {% block content %}
+<style>
+  .button { display: inline-block; padding: 8px 16px; margin: 0 8px 8px 0; border: 1px solid #555; border-radius: 4px; color: #222; text-decoration: none; }
+</style>
 <h1>Student Page</h1>
-<a href="{% url 'student_details' %}">Edit my details</a>
+<p>
+  <a class="button" href="{% url 'my_requests' %}">My requests</a>
+  <a class="button" href="{% url 'new_ride_request' %}">Request a ride</a>
+  <a class="button" href="{% url 'student_details' %}">Edit my details</a>
+</p>
 {% endblock %}

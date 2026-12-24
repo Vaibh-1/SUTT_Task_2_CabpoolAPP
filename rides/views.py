@@ -1,10 +1,12 @@
-from django.shortcuts import render
+from django.shortcuts import render,get_object_or_404
 from django.contrib.auth.decorators import login_required,permission_required
 from django.shortcuts import redirect
 from django.utils import timezone
-from .forms import StudentLoginForm,NewRideRequest
+from .forms import StudentLoginForm,NewRideRequest,EditRideRequest
 from .decorators import fill_the_details_form_first
 from django.db import IntegrityError
+from .models import RideRequest
+from django.views.decorators.http import require_POST
 
 # Create your views here.
 def bits_login_only(request):
@@ -42,6 +44,7 @@ def student_login_form(request):
         if(form.is_valid()):
             filled_form = form.save(commit=False)
             filled_form.user = request.user
+            filled_form.joining_year = int(request.user.email[1:5])
             filled_form.save()
             return redirect("student_page")  
     return render(request, "rides/student_login_form.html", {"form": form})
@@ -53,13 +56,12 @@ def student_login_form(request):
 @login_required
 @fill_the_details_form_first
 def new_ride_request(request): 
-    form = NewRideRequest
+    form = NewRideRequest()
     if request.method == "POST":
         form = NewRideRequest(request.POST)
         if(form.is_valid()):
             filled_form = form.save(commit=False)
             filled_form.user = request.user
-            filled_form.request_time = timezone.localdate
             try:
                 filled_form.save()
             except IntegrityError:
@@ -67,3 +69,44 @@ def new_ride_request(request):
                 return render(request, "rides/new_ride_request.html",  {"form": form})
             return redirect("student_page")
     return render(request, "rides/new_ride_request.html",  {"form": form})    
+
+# MY REQUEST
+
+@login_required
+@fill_the_details_form_first
+def my_requests(request):
+    ride_requests = RideRequest.objects.filter(user = request.user).select_related("destination","time_slot").order_by("travel_date")
+    return render(request, "rides/my_requests.html", {"ride_requests": ride_requests})
+
+# EDIT THE REQUEST
+
+@login_required
+@fill_the_details_form_first
+def edit_requests(request, request_id):
+    instanc = get_object_or_404(RideRequest.objects.filter(user = request.user), id=request_id, status=RideRequest.Status.WAITING)
+    form = EditRideRequest(instance=instanc)
+    if request.method == "POST":
+        form = EditRideRequest(request.POST,instance=instanc)
+        if(form.is_valid()):
+            filled_form = form.save(commit=False)
+            filled_form.user = request.user
+            if form.has_changed():
+                filled_form.request_time = timezone.now()
+            try:
+                filled_form.save()
+            except IntegrityError:
+                form.add_error(None, "You already have a similar request.")
+                return render(request, "rides/edit_request.html",  {"form": form})
+            return redirect("my_requests")
+    return render(request, "rides/edit_request.html",  {"form": form})   
+
+# CANCEL THE REQUEST
+
+@login_required
+@fill_the_details_form_first
+@require_POST
+def cancel_request(request,request_id):
+    cancelled = get_object_or_404(RideRequest.objects.filter(user = request.user), id=request_id, status=RideRequest.Status.WAITING)
+    cancelled.status = RideRequest.Status.CANCEL
+    cancelled.save()
+    return redirect("my_requests")
