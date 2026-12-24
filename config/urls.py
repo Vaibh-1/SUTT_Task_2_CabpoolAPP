@@ -25,5 +25,6 @@ urlpatterns = [
     path("bits-only/", views.bits_login_only, name="bits_login_only"),
     path("student/",views.student_page,name = "student_page"),
     path("coordinator/",views.coordinator_page,name = "coordinator_page"),   
-    path("after_login/",views.after_login,name = "after_login")
+    path("after_login/",views.after_login,name = "after_login"),
+    path("student_details/",views.student_login_form,name = "student_details")
 ]

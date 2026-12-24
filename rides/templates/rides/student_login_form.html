@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your details</title>
+  <style>
+    body { font-family: sans-serif; max-width: 400px; margin: 40px auto; padding: 0 16px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 4px; }
+    .errorlist { color: #b00020; margin: 4px 0 0; padding: 0; list-style: none; }
+  </style>
+</head>
+<body>
+  <h1>Complete your details</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="field">
+      {{ form.mobile_no.label_tag }}
+      +91 {{ form.mobile_no }}
+      {{ form.mobile_no.errors }}
+    </div>
+    <div class="field">
+      {{ form.hostel.label_tag }}
+      {{ form.hostel }}
+      {{ form.hostel.errors }}
+    </div>
+    <button type="submit">Save</button>
+  </form>
+</body>
+</html>

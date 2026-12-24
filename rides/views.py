@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required,permission_required
 from django.shortcuts import redirect
+from .forms import StudentLoginForm
 
 # Create your views here.
 def bits_login_only(request):
@@ -23,4 +24,17 @@ def after_login(request):
     if request.user.has_perm("rides.delete_cab"):
         return redirect("coordinator_page")
     else:
-        return redirect("student_page")
+        return redirect("student_details")
+
+@login_required
+def student_login_form(request):
+    form = StudentLoginForm()
+    if request.method =="POST":
+        form = StudentLoginForm(request.POST)
+        if(form.is_valid()):
+            filled_form = form.save(commit=False)
+            filled_form.user = request.user
+            filled_form.save()
+            return redirect("student_page")  
+    return render(request, "rides/student_login_form.html", {"form": form})
+    

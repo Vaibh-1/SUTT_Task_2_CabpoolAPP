@@ -5,6 +5,7 @@ from django.db.models.functions import Lower
 from django.core.exceptions import ValidationError
 from django.db.models.signals import pre_delete
 from django.dispatch import receiver
+from django.core.validators import RegexValidator
 # Create your models here.
 
 class Destinations(models.Model):
@@ -57,10 +58,11 @@ class RideRequest(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     destination = models.ForeignKey(Destinations, on_delete=models.PROTECT)
     time_slot = models.ForeignKey(available_time_slots, on_delete=models.PROTECT)
-    request_time = models.TimeField()
+    request_time = models.DateTimeField()
     travel_date = models.DateField(validators=[no_past_date])
     status = models.CharField(max_length=20, choices=Status ,default=Status.WAITING)
     cab = models.ForeignKey(Cab, on_delete=models.SET_NULL, blank=True, related_name="passengers", null=True)
+
 
     def academic_year(self):
         today = timezone.localdate()
@@ -85,3 +87,23 @@ def changing_status_on_deletintg_cab(sender, instance, **kwargs):
      instance.passengers.update(status = RideRequest.Status.WAITING) 
 
 
+class StudentDetails(models.Model):
+    class Hostels(models.TextChoices):
+        ASHOK = "ASHOK", "Ashok Bhawan"
+        BHAGIRATH = "BHAGIRATH", "Bhagirath Bhawan"
+        BUDH = "BUDH", "Budh Bhawan"
+        CVR = "CVR", "CVR Bhawan"
+        GANDHI = "GANDHI", "Gandhi Bhawan"
+        KRISHNA = "KRISHNA", "Krishna Bhawan"
+        MALVIYA = "MALVIYA", "Malviya Bhawan"
+        MEERA = "MEERA", "Meera Bhawan"
+        MSA = "MSA", "MSA Bhawan"
+        RAM = "RAM", "Ram Bhawan"
+        RANA_PRATAP = "RANA_PRATAP", "Rana Pratap Bhawan"
+        SHANKAR = "SHANKAR", "Shankar Bhawan"
+        SR = "SR", "Srinivasa Ramanujan Bhawan"
+        VISHWAKARMA = "VISHWAKARMA", "Vishwakarma Bhawan"
+        VYAS = "VYAS", "Vyas Bhawan"
+    mobile_no = models.CharField(max_length=10, validators=[RegexValidator(r"^[6-9]\d{9}$", "give valid phone number")],)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    hostel = models.CharField(max_length=20, choices=Hostels)  
