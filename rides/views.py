@@ -5,7 +5,7 @@ from django.utils import timezone
 from .forms import StudentLoginForm,NewRideRequest,EditRideRequest
 from .decorators import fill_the_details_form_first
 from django.db import IntegrityError
-from .models import RideRequest
+from .models import RideRequest,Cab
 from django.views.decorators.http import require_POST
 
 # Create your views here.
@@ -110,3 +110,14 @@ def cancel_request(request,request_id):
     cancelled.status = RideRequest.Status.CANCEL
     cancelled.save()
     return redirect("my_requests")
+
+# MYCAB
+
+@login_required
+@fill_the_details_form_first
+def my_cab(request,cab_id):
+    mycab = get_object_or_404(Cab, id=cab_id,passengers__user = request.user)
+    Passengers = mycab.passengers.select_related("user__studentdetails")
+    fare_share = mycab.fare/Passengers.count()
+    return render(request, "rides/my_cab.html", {"cab":mycab,"passengers":Passengers,"fare_share":fare_share})
+    

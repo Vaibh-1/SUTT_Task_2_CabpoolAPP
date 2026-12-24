@@ -32,6 +32,8 @@
       <td>
         {% if ride.status == "WAITING" %}
         <a href="{% url 'edit_requests' ride.id %}" style="display: inline-block; padding: 4px 12px; border: 1px solid #555; border-radius: 4px; color: #222; text-decoration: none;">Edit</a>
+        {% elif ride.status == "ASSIGNED" and ride.cab_id %}
+        <a href="{% url 'my_cab' ride.cab_id %}" style="display: inline-block; padding: 4px 12px; border: 1px solid #555; border-radius: 4px; color: #222; text-decoration: none;">My cab</a>
         {% endif %}
       </td>
     </tr>

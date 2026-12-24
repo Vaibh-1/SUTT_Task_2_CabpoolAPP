@@ -31,4 +31,5 @@ urlpatterns = [
     path("my_requests/",views.my_requests,name = "my_requests"),
     path("my_requests/<int:request_id>/edit/", views.edit_requests, name="edit_requests"),
     path("my_requests/<int:request_id>/cancel/", views.cancel_request, name="cancel_request"),
+    path("my_cab/<int:cab_id>/", views.my_cab, name="my_cab"),
 ]
