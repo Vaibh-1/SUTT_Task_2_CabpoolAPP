@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.contrib.auth.decorators import login_required,permission_required
 from django.shortcuts import redirect
 from .forms import StudentLoginForm
+from .decorators import fill_the_details_form_first
 
 # Create your views here.
 def bits_login_only(request):
@@ -11,6 +12,7 @@ def home(request):
     return render(request, "rides/home.html")
 
 @login_required
+@fill_the_details_form_first
 def student_page(request):
     return render(request, "rides/student.html")
 
