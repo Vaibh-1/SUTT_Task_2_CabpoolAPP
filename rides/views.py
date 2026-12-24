@@ -24,13 +24,17 @@ def after_login(request):
     if request.user.has_perm("rides.delete_cab"):
         return redirect("coordinator_page")
     else:
-        return redirect("student_details")
+        if hasattr(request.user, "studentdetails"):
+            return redirect("student_page")
+        else:
+            return redirect("student_details")
 
 @login_required
 def student_login_form(request):
-    form = StudentLoginForm()
+    instanc = getattr(request.user, "studentdetails", None)
+    form = StudentLoginForm(instance=instanc)
     if request.method =="POST":
-        form = StudentLoginForm(request.POST)
+        form = StudentLoginForm(request.POST,instance=instanc)
         if(form.is_valid()):
             filled_form = form.save(commit=False)
             filled_form.user = request.user
