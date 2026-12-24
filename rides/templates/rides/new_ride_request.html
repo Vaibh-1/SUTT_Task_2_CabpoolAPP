@@ -1,0 +1,25 @@
+{% extends "rides/base.html" %}
+{% block title %}New ride request{% endblock %}
+{% block content %}
+<h1>Request a ride</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field">
+    {{ form.destination.label_tag }}
+    {{ form.destination }}
+    {{ form.destination.errors }}
+  </div>
+  <div class="field">
+    {{ form.time_slot.label_tag }}
+    {{ form.time_slot }}
+    {{ form.time_slot.errors }}
+  </div>
+  <div class="field">
+    {{ form.travel_date.label_tag }}
+    {{ form.travel_date }}
+    {{ form.travel_date.errors }}
+  </div>
+  <button type="submit">Request ride</button>
+</form>
+{% endblock %}

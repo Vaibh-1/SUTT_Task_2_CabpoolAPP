@@ -1,8 +1,10 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required,permission_required
 from django.shortcuts import redirect
-from .forms import StudentLoginForm
+from django.utils import timezone
+from .forms import StudentLoginForm,NewRideRequest
 from .decorators import fill_the_details_form_first
+from django.db import IntegrityError
 
 # Create your views here.
 def bits_login_only(request):
@@ -43,4 +45,25 @@ def student_login_form(request):
             filled_form.save()
             return redirect("student_page")  
     return render(request, "rides/student_login_form.html", {"form": form})
-    
+
+# STUDENT SIDE PAGES
+# 
+# NEW REQUEST
+
+@login_required
+@fill_the_details_form_first
+def new_ride_request(request): 
+    form = NewRideRequest
+    if request.method == "POST":
+        form = NewRideRequest(request.POST)
+        if(form.is_valid()):
+            filled_form = form.save(commit=False)
+            filled_form.user = request.user
+            filled_form.request_time = timezone.localdate
+            try:
+                filled_form.save()
+            except IntegrityError:
+                form.add_error(None, "You already have a similar request.")
+                return render(request, "rides/new_ride_request.html",  {"form": form})
+            return redirect("student_page")
+    return render(request, "rides/new_ride_request.html",  {"form": form})    

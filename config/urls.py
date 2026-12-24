@@ -26,5 +26,6 @@ urlpatterns = [
     path("student/",views.student_page,name = "student_page"),
     path("coordinator/",views.coordinator_page,name = "coordinator_page"),   
     path("after_login/",views.after_login,name = "after_login"),
-    path("student_details/",views.student_login_form,name = "student_details")
+    path("student_details/",views.student_login_form,name = "student_details"),
+    path("new_request/",views.new_ride_request,name = "new_ride_request")
 ]

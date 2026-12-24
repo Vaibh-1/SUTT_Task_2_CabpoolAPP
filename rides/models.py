@@ -58,7 +58,7 @@ class RideRequest(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     destination = models.ForeignKey(Destinations, on_delete=models.PROTECT)
     time_slot = models.ForeignKey(available_time_slots, on_delete=models.PROTECT)
-    request_time = models.DateTimeField()
+    request_time = models.DateTimeField(auto_now_add=True)
     travel_date = models.DateField(validators=[no_past_date])
     status = models.CharField(max_length=20, choices=Status ,default=Status.WAITING)
     cab = models.ForeignKey(Cab, on_delete=models.SET_NULL, blank=True, related_name="passengers", null=True)
