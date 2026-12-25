@@ -35,4 +35,8 @@ urlpatterns = [
     path("trip_board/", views.trip_board, name="trip_board"),
     path("find_matches/<int:cab_id>/",views.find_matches, name="find_matches"),
     path("dispatch_cab/<int:cab_id>/",views.dispatch_cab, name="dispatch_cab"),
+    path("cab_list/",views.cab_list, name="cab_list"),
+    path("add_cab/",views.add_cab, name="add_cab"),
+    path("edit_cab/<int:cab_id>/",views.edit_cab, name="edit_cab"),
+    path("delete_cab/",views.delete_cab, name="delete_cab"),
 ]

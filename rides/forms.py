@@ -1,5 +1,5 @@
 from django import forms
-from .models import StudentDetails,RideRequest
+from .models import StudentDetails,RideRequest,Cab
 
 class StudentLoginForm(forms.ModelForm):
     class Meta:
@@ -21,3 +21,11 @@ class EditRideRequest(forms.ModelForm):
         widgets = {
         "travel_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
     }    
+
+class EditorAddCab(forms.ModelForm):
+    class Meta:
+        model = Cab
+        fields = ["destination","time_slot","travel_date","seats","driver_name","fare"]
+        widgets = {
+            "travel_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        } 

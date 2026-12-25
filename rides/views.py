@@ -2,7 +2,7 @@ from django.shortcuts import render,get_object_or_404
 from django.contrib.auth.decorators import login_required,permission_required
 from django.shortcuts import redirect
 from django.utils import timezone
-from .forms import StudentLoginForm,NewRideRequest,EditRideRequest
+from .forms import StudentLoginForm,NewRideRequest,EditRideRequest,EditorAddCab
 from .decorators import fill_the_details_form_first
 from django.db import IntegrityError
 from .models import RideRequest,Cab
@@ -155,3 +155,42 @@ def dispatch_cab(request,cab_id):
     else:
         messages.error(request, "Cab was not Dispatched(unable to find matches)")
     return redirect("coordinator_page")
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+def cab_list(request):
+    cabs = Cab.objects.filter(travel_date__gte=timezone.localdate()).select_related("destination","time_slot").order_by("travel_date").annotate(filled=Count("passengers"))
+    return render(request, "rides/cab_list.html", {"cabs":cabs})
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+def edit_cab(request,cab_id):
+    instanc = get_object_or_404(Cab.objects.filter(id=cab_id, status=Cab.Status.OPEN))
+    form = EditorAddCab(instance=instanc)
+    if request.method == "POST":
+        form = EditorAddCab(request.POST,instance=instanc)
+        if(form.is_valid()):
+            filled_form = form.save(commit=False)
+            filled_form.save()
+            return redirect("cab_list")
+    return render(request, "rides/cab_form.html", {"form":form})
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+def add_cab(request):
+    form = EditorAddCab()
+    if request.method == "POST":
+        form = EditorAddCab(request.POST)
+        if(form.is_valid()):
+            filled_form = form.save(commit=False)
+            filled_form.save()
+            return redirect("cab_list")
+    return render(request, "rides/cab_form.html", {"form":form})
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+@require_POST
+def delete_cab(request,cab_id):
+    cab = get_object_or_404(Cab,id = cab_id,status = Cab.Status.OPEN)
+    cab.delete()
+    return redirect("cab_list")

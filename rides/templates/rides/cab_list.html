@@ -1,0 +1,51 @@
+{% extends "rides/base.html" %}
+{% block title %}Manage cabs | CabPool{% endblock %}
+{% block content %}
+<h1>Manage cabs</h1>
+
+{% for message in messages %}
+<p><strong>{{ message }}</strong></p>
+{% endfor %}
+
+<p>
+  <a class="button" href="{% url 'add_cab' %}">Add a cab</a>
+  <a class="button" href="{% url 'coordinator_page' %}">Back to coordinator panel</a>
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Driver</th>
+      <th>Trip</th>
+      <th>Seats</th>
+      <th>Fare</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for cab in cabs %}
+    <tr>
+      <td>{{ cab.driver_name }}</td>
+      <td>{{ cab.destination.name }}<br><small>{{ cab.travel_date|date:"j M Y" }}, {{ cab.time_slot.timeSlots }}</small></td>
+      <td>{{ cab.filled }}/{{ cab.seats }} filled</td>
+      <td>₹{{ cab.fare|floatformat:2 }}</td>
+      <td>
+        {% if cab.status == "OPEN" %}
+        <a class="button" href="{% url 'edit_cab' cab.id %}">Edit</a>
+        <form method="post" action="{% url 'delete_cab' cab.id %}" style="display: inline" onsubmit="return confirm('Remove this cab?')">
+          {% csrf_token %}
+          <button type="submit" class="button-red">Remove</button>
+        </form>
+        {% else %}
+        Dispatched
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="5">No upcoming cabs.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
