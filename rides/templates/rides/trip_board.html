@@ -1,0 +1,64 @@
+{% extends "rides/base.html" %}
+{% block title %}Trip board{% endblock %}
+{% block content %}
+<h1>Trip board</h1>
+<p><a href="{% url 'new_ride_request' %}">Request a ride</a></p>
+
+<h2>Upcoming cabs</h2>
+<table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+  <thead>
+    <tr>
+      <th>Destination</th>
+      <th>Date</th>
+      <th>Time slot</th>
+      <th>Seats</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for cab in cabs %}
+    <tr>
+      <td>{{ cab.destination.name }}</td>
+      <td>{{ cab.travel_date|date:"j M Y" }}</td>
+      <td>{{ cab.time_slot.timeSlots }}</td>
+      <td>
+        {% if cab.filled %}
+        {{ cab.filled }}/{{ cab.seats }} filled
+        {% else %}
+        {{ cab.seats }} free
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="4">No upcoming cabs.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Students waiting</h2>
+<table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+  <thead>
+    <tr>
+      <th>Destination</th>
+      <th>Date</th>
+      <th>Time slot</th>
+      <th>Waiting</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for trip in waiting_trips %}
+    <tr>
+      <td>{{ trip.destination__name }}</td>
+      <td>{{ trip.travel_date|date:"j M Y" }}</td>
+      <td>{{ trip.time_slot__timeSlots }}</td>
+      <td>{{ trip.total }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="4">Nobody is waiting right now.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -7,6 +7,7 @@ from .decorators import fill_the_details_form_first
 from django.db import IntegrityError
 from .models import RideRequest,Cab
 from django.views.decorators.http import require_POST
+from django.db.models import Count
 
 # Create your views here.
 def bits_login_only(request):
@@ -120,4 +121,13 @@ def my_cab(request,cab_id):
     Passengers = mycab.passengers.select_related("user__studentdetails")
     fare_share = mycab.fare/Passengers.count()
     return render(request, "rides/my_cab.html", {"cab":mycab,"passengers":Passengers,"fare_share":fare_share})
+
+# TRIP BOARD
+
+@login_required
+@fill_the_details_form_first
+def trip_board(request):
+    cabs = Cab.objects.filter(travel_date__gte=timezone.localdate()).select_related("destination","time_slot").order_by("travel_date").annotate(filled=Count("passengers"))
+    waiting_trips = RideRequest.objects.filter(travel_date__gt=timezone.localdate(),status=RideRequest.Status.WAITING).values("destination__name", "time_slot__timeSlots", "travel_date").annotate(total=Count("id")).order_by("travel_date")
+    return render(request, "rides/trip_board.html", {"cabs":cabs,"waiting_trips": waiting_trips})
     
