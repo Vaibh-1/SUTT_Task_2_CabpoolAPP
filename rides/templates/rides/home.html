@@ -1,13 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>CabPool</title>
-</head>
-<body>
-  <h1>Hello</h1>
-  <a href="/accounts/google/login/?process=login">
-    <button type="button">Login with Google</button>
-  </a>
-</body>
-</html>
+{% extends "rides/base.html" %}
+{% block title %}CabPool{% endblock %}
+{% block content %}
+<h1>Hello</h1>
+<a href="/accounts/google/login/?process=login">
+  <button type="button">Login with Google</button>
+</a>
+{% endblock %}

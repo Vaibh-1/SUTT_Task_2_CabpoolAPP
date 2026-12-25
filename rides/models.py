@@ -29,7 +29,7 @@ class available_time_slots(models.Model):
 
 def no_past_date(travel_date):
     if(travel_date<timezone.localdate()):
-         raise ValidationError("Past Date removed")
+         raise ValidationError("Please use a future or present date")
 
 class Cab(models.Model):
     class Status(models.TextChoices):
