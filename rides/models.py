@@ -7,6 +7,9 @@ from django.db.models.signals import pre_delete
 from django.dispatch import receiver
 from django.core.validators import RegexValidator
 from django.db.models import Q
+from django.core.mail import send_mail
+import logging
+logger = logging.getLogger(__name__)
 # Create your models here.
 
 class Destinations(models.Model):
@@ -79,7 +82,12 @@ class Cab(models.Model):
                     requests.status = RideRequest.Status.ASSIGNED
                     requests.cab = self
                     requests.save()
-            return final_requests
+        for requests in final_requests:
+            try:
+                send_mail("Your Cab Request is confirmed", f"Hi {requests.user.first_name}, your cab for {self.destination} is confirmed on {self.travel_date} at {self.time_slot}.The driver name is {self.driver_name} and your fare would be {(self.fare/final_requests.count()):.2f}.Have a safe and happy journey!", None, [requests.user.email])
+            except Exception:
+                logger.exception("Dispatch Email failed for %s", requests.user.id)
+        return final_requests
 
 
 class RideRequest(models.Model):
