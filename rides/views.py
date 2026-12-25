@@ -4,7 +4,7 @@ from django.shortcuts import redirect
 from django.utils import timezone
 from .forms import StudentLoginForm,NewRideRequest,EditRideRequest,EditorAddCab,EditorAddDestination
 from .decorators import fill_the_details_form_first
-from django.db import IntegrityError
+from django.db import IntegrityError,transaction
 from .models import RideRequest,Cab,Destinations
 from django.views.decorators.http import require_POST
 from django.db.models import Count,Sum,Exists,OuterRef,ProtectedError
@@ -80,8 +80,9 @@ def my_requests(request):
 
 @login_required
 @fill_the_details_form_first
+@transaction.atomic
 def edit_requests(request, request_id):
-    instanc = get_object_or_404(RideRequest.objects.filter(user = request.user), id=request_id, status=RideRequest.Status.WAITING)
+    instanc = get_object_or_404(RideRequest.objects.filter(user = request.user).select_for_update(), id=request_id, status=RideRequest.Status.WAITING)
     form = EditRideRequest(instance=instanc)
     if request.method == "POST":
         form = EditRideRequest(request.POST,instance=instanc)
@@ -91,7 +92,8 @@ def edit_requests(request, request_id):
             if form.has_changed():
                 filled_form.request_time = timezone.now()
             try:
-                filled_form.save()
+                with transaction.atomic():
+                    filled_form.save()
             except IntegrityError:
                 form.add_error(None, "You already have a similar request.")
                 return render(request, "rides/edit_request.html",  {"form": form})
@@ -103,8 +105,9 @@ def edit_requests(request, request_id):
 @login_required
 @fill_the_details_form_first
 @require_POST
+@transaction.atomic
 def cancel_request(request,request_id):
-    cancelled = get_object_or_404(RideRequest.objects.filter(user = request.user), id=request_id, status=RideRequest.Status.WAITING)
+    cancelled = get_object_or_404(RideRequest.objects.filter(user = request.user).select_for_update(), id=request_id, status=RideRequest.Status.WAITING)
     cancelled.status = RideRequest.Status.CANCEL
     cancelled.save()
     return redirect("my_requests")

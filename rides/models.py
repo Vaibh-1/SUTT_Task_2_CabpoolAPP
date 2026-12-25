@@ -70,7 +70,8 @@ class Cab(models.Model):
 
     def dispatch_cabs(self):
         with transaction.atomic():
-            final_requests = self.find_matches()
+            self.refresh_from_db(from_queryset=Cab.objects.select_for_update())
+            final_requests = self.find_matches().select_for_update(of=("self",))
             if self.status == Cab.Status.OPEN:
                 if not final_requests:
                     return
