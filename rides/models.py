@@ -49,7 +49,20 @@ class Cab(models.Model):
     
     def seats_filled(self):
         return self.passengers.count()
-    
+
+    def waiting_queue(self):
+        if self.status == Cab.Status.OPEN:
+            queue = RideRequest.objects.filter(status = RideRequest.Status.WAITING,
+                                               travel_date = self.travel_date,destination = self.destination,
+                                               time_slot = self.time_slot).order_by("user__studentdetails__joining_year","request_time","id").select_related("user__studentdetails")
+            return queue
+        else:
+            return RideRequest.objects.none()
+
+    def find_matches(self):
+        matches = self.waiting_queue()
+        passengers = matches[:self.seats]#only take self.seats no of passengers
+        return passengers
 
 class RideRequest(models.Model):
     class Status(models.TextChoices):
@@ -76,7 +89,10 @@ class RideRequest(models.Model):
     def waiting_order(self):
         if self.status == RideRequest.Status.WAITING:
             total_waiting_requests = RideRequest.objects.filter(travel_date = self.travel_date,destination = self.destination,time_slot = self.time_slot,status = RideRequest.Status.WAITING).count()
-            order_in_requests = RideRequest.objects.filter(Q(user__studentdetails__joining_year__lt=self.user.studentdetails.joining_year) | Q(request_time__lt=self.request_time,user__studentdetails__joining_year=self.user.studentdetails.joining_year), status = RideRequest.Status.WAITING,travel_date = self.travel_date,destination = self.destination,time_slot = self.time_slot).count()+1
+            order_in_requests = RideRequest.objects.filter(Q(user__studentdetails__joining_year__lt=self.user.studentdetails.joining_year) 
+                                                           | Q(request_time__lt=self.request_time,user__studentdetails__joining_year=self.user.studentdetails.joining_year)
+                                                           | Q(request_time=self.request_time,user__studentdetails__joining_year=self.user.studentdetails.joining_year,id__lt=self.id)
+                                                           , status = RideRequest.Status.WAITING,travel_date = self.travel_date,destination = self.destination,time_slot = self.time_slot).count()+1
             return {"total_waiting_requests":total_waiting_requests, "order_in_requests":order_in_requests}
 
     class Meta:
