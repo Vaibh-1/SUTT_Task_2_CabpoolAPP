@@ -2,6 +2,7 @@
 {% block title %}Coordinator | CabPool{% endblock %}
 {% block content %}
 <h1>Coordinator panel</h1>
+<p><a class="button" href="{% url 'cab_list' %}">Manage cabs</a><a class="button" href="{% url 'dashboard' %}">Dashboard</a></p>
 
 {% for message in messages %}
 <p><strong>{{ message }}</strong></p>

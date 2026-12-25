@@ -38,5 +38,6 @@ urlpatterns = [
     path("cab_list/",views.cab_list, name="cab_list"),
     path("add_cab/",views.add_cab, name="add_cab"),
     path("edit_cab/<int:cab_id>/",views.edit_cab, name="edit_cab"),
-    path("delete_cab/",views.delete_cab, name="delete_cab"),
+    path("delete_cab/<int:cab_id>/",views.delete_cab, name="delete_cab"),
+    path("dashboard/",views.dashboard,name="dashboard"),
 ]

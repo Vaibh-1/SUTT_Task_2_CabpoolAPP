@@ -7,7 +7,7 @@ from .decorators import fill_the_details_form_first
 from django.db import IntegrityError
 from .models import RideRequest,Cab
 from django.views.decorators.http import require_POST
-from django.db.models import Count
+from django.db.models import Count,Sum,Exists,OuterRef
 from django.contrib import messages
 
 # Create your views here.
@@ -194,3 +194,14 @@ def delete_cab(request,cab_id):
     cab = get_object_or_404(Cab,id = cab_id,status = Cab.Status.OPEN)
     cab.delete()
     return redirect("cab_list")
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+def dashboard(request):
+    cab_dispatched_today = Cab.objects.filter(dispatch_time__date = timezone.localdate()).count()
+    free_seats = Cab.objects.filter(travel_date__gte=timezone.localdate(),status = Cab.Status.OPEN).aggregate(total=Sum("seats"))["total"] or 0
+    waiting_requests = RideRequest.objects.filter(status = RideRequest.Status.WAITING,travel_date__gte=timezone.localdate()).values("destination__name", "time_slot__timeSlots", "travel_date").annotate(total=Count("id")).order_by("travel_date")
+    #trips with cabs
+    trips_with_cab = Cab.objects.filter(status = Cab.Status.OPEN,travel_date__gte=timezone.localdate(),destination = OuterRef("destination"),time_slot = OuterRef("time_slot"),travel_date = OuterRef("travel_date"))
+    trips_without_cab = RideRequest.objects.filter(~Exists(trips_with_cab), status = RideRequest.Status.WAITING,travel_date__gte=timezone.localdate()).values("destination__name", "time_slot__timeSlots", "travel_date").annotate(total=Count("id")).order_by("travel_date")
+    return render(request, "rides/dashboard.html",{"cabs_dispatched_today": cab_dispatched_today,"waiting_requests":waiting_requests,"free_seats":free_seats,"trips_without_cab":trips_without_cab})

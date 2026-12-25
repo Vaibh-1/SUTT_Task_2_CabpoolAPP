@@ -43,6 +43,7 @@ class Cab(models.Model):
     time_slot = models.ForeignKey(available_time_slots, on_delete=models.PROTECT)          # same as in RideRequest
     fare = models.DecimalField(max_digits=8, decimal_places=2)
     status = models.CharField(max_length=20, choices=Status ,default=Status.OPEN)
+    dispatch_time = models.DateTimeField(default=None,blank = True,null=True)
 
     def __str__(self):
         return f"{self.driver_name} headed to {self.destination} on {self.travel_date} at {self.time_slot}"    
@@ -72,6 +73,7 @@ class Cab(models.Model):
                     return
                 else:
                     self.status = Cab.Status.DISPATCHED
+                    self.dispatch_time = timezone.now()
                     self.save()
                 for requests in final_requests:
                     requests.status = RideRequest.Status.ASSIGNED
