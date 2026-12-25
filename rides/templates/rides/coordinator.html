@@ -1,7 +1,47 @@
 {% extends "rides/base.html" %}
-
 {% block title %}Coordinator | CabPool{% endblock %}
-
 {% block content %}
-<h1>Coordinator Page</h1>
+<h1>Coordinator panel</h1>
+
+{% for message in messages %}
+<p><strong>{{ message }}</strong></p>
+{% endfor %}
+
+<h2>Upcoming cabs</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Driver</th>
+      <th>Trip</th>
+      <th>Seats</th>
+      <th>Fare</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for cab in cabs %}
+    <tr>
+      <td>{{ cab.driver_name }}</td>
+      <td>{{ cab.destination.name }}<br><small>{{ cab.travel_date|date:"j M Y" }}, {{ cab.time_slot.timeSlots }}</small></td>
+      <td>{{ cab.filled }}/{{ cab.seats }} filled</td>
+      <td>₹{{ cab.fare|floatformat:2 }}</td>
+      <td>
+        {% if cab.status == "OPEN" %}
+        <a class="button" href="{% url 'find_matches' cab.id %}">Find matches</a>
+        <form method="post" action="{% url 'dispatch_cab' cab.id %}" style="display: inline">
+          {% csrf_token %}
+          <button type="submit">Dispatch</button>
+        </form>
+        {% else %}
+        Dispatched
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="5">No upcoming cabs.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
 {% endblock %}

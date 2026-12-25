@@ -8,6 +8,7 @@ from django.db import IntegrityError
 from .models import RideRequest,Cab
 from django.views.decorators.http import require_POST
 from django.db.models import Count
+from django.contrib import messages
 
 # Create your views here.
 def bits_login_only(request):
@@ -21,10 +22,6 @@ def home(request):
 def student_page(request):
     return render(request, "rides/student.html")
 
-@login_required
-@permission_required("rides.delete_cab", raise_exception=True)
-def coordinator_page(request):
-    return render(request, "rides/coordinator.html")
 
 @login_required
 def after_login(request):
@@ -131,5 +128,30 @@ def trip_board(request):
     waiting_trips = RideRequest.objects.filter(travel_date__gte=timezone.localdate(),status=RideRequest.Status.WAITING).values("destination__name", "time_slot__timeSlots", "travel_date").annotate(total=Count("id")).order_by("travel_date")
     return render(request, "rides/trip_board.html", {"cabs":cabs,"waiting_trips": waiting_trips})
 
-# CORDINATOR PAGE
+# CORDINATOR PAGES
 
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+def coordinator_page(request):
+    cabs = Cab.objects.filter(travel_date__gte=timezone.localdate()).select_related("destination","time_slot").order_by("travel_date").annotate(filled=Count("passengers"))
+    return render(request, "rides/coordinator.html", {"cabs":cabs})
+
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+def find_matches(request,cab_id):
+    cab = get_object_or_404(Cab, id=cab_id)
+    matches = cab.find_matches()
+    return render(request, "rides/find_matches.html", {"cab":cab ,"matches":matches})
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+@require_POST
+def dispatch_cab(request,cab_id):
+    cab = get_object_or_404(Cab, id=cab_id)
+    dispatch = cab.dispatch_cabs()
+    if dispatch:
+        messages.success(request, "Cab Dispatched")
+    else:
+        messages.error(request, "Cab was not Dispatched(unable to find matches)")
+    return redirect("coordinator_page")

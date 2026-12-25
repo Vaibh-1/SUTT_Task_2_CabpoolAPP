@@ -33,4 +33,6 @@ urlpatterns = [
     path("my_requests/<int:request_id>/cancel/", views.cancel_request, name="cancel_request"),
     path("my_cab/<int:cab_id>/", views.my_cab, name="my_cab"),
     path("trip_board/", views.trip_board, name="trip_board"),
+    path("find_matches/<int:cab_id>/",views.find_matches, name="find_matches"),
+    path("dispatch_cab/<int:cab_id>/",views.dispatch_cab, name="dispatch_cab"),
 ]
