@@ -130,4 +130,6 @@ def trip_board(request):
     cabs = Cab.objects.filter(travel_date__gte=timezone.localdate()).select_related("destination","time_slot").order_by("travel_date").annotate(filled=Count("passengers"))
     waiting_trips = RideRequest.objects.filter(travel_date__gte=timezone.localdate(),status=RideRequest.Status.WAITING).values("destination__name", "time_slot__timeSlots", "travel_date").annotate(total=Count("id")).order_by("travel_date")
     return render(request, "rides/trip_board.html", {"cabs":cabs,"waiting_trips": waiting_trips})
-    
+
+# CORDINATOR PAGE
+

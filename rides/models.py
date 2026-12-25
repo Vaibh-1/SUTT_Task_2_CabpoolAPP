@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models,transaction
 from django.conf import settings
 from django.utils import timezone
 from django.db.models.functions import Lower
@@ -61,8 +61,24 @@ class Cab(models.Model):
 
     def find_matches(self):
         matches = self.waiting_queue()
-        passengers = matches[:self.seats]#only take self.seats no of passengers
-        return passengers
+        matching_requests = matches[:self.seats]#only take self.seats no of passengers
+        return matching_requests
+
+    def dispatch_cabs(self):
+        with transaction.atomic():
+            final_requests = self.find_matches()
+            if self.status == Cab.Status.OPEN:
+                if not final_requests:
+                    return
+                else:
+                    self.status = Cab.Status.DISPATCHED
+                    self.save()
+                for requests in final_requests:
+                    requests.status = RideRequest.Status.ASSIGNED
+                    requests.cab = self
+                    requests.save()
+            return final_requests
+
 
 class RideRequest(models.Model):
     class Status(models.TextChoices):
