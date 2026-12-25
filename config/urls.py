@@ -40,4 +40,8 @@ urlpatterns = [
     path("edit_cab/<int:cab_id>/",views.edit_cab, name="edit_cab"),
     path("delete_cab/<int:cab_id>/",views.delete_cab, name="delete_cab"),
     path("dashboard/",views.dashboard,name="dashboard"),
+    path("destinations/",views.destinations,name = "destinations"),
+    path("add_destination/",views.add_destination, name="add_destination"),
+    path("edit_destination/<int:destination_id>/",views.edit_destination, name="edit_destination"),
+    path("delete_destination/<int:destination_id>/",views.delete_destination, name="delete_destination"),    
 ]

@@ -1,0 +1,40 @@
+{% extends "rides/base.html" %}
+{% block title %}Destinations | CabPool{% endblock %}
+{% block content %}
+<h1>Destinations</h1>
+<p>
+  <a class="button" href="{% url 'add_destination' %}">Add a destination</a>
+  <a class="button" href="{% url 'coordinator_page' %}">Back to coordinator panel</a>
+</p>
+
+{% for message in messages %}
+<p><strong>{{ message }}</strong></p>
+{% endfor %}
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for destination in destinations %}
+    <tr>
+      <td>{{ destination.name }}</td>
+      <td>
+        <a class="button" href="{% url 'edit_destination' destination.id %}">Edit</a>
+        <form method="post" action="{% url 'delete_destination' destination.id %}" style="display: inline" onsubmit="return confirm('Remove this destination?')">
+          {% csrf_token %}
+          <button type="submit" class="button-red">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="2">No destinations yet.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

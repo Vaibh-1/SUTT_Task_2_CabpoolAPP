@@ -2,12 +2,12 @@ from django.shortcuts import render,get_object_or_404
 from django.contrib.auth.decorators import login_required,permission_required
 from django.shortcuts import redirect
 from django.utils import timezone
-from .forms import StudentLoginForm,NewRideRequest,EditRideRequest,EditorAddCab
+from .forms import StudentLoginForm,NewRideRequest,EditRideRequest,EditorAddCab,EditorAddDestination
 from .decorators import fill_the_details_form_first
 from django.db import IntegrityError
-from .models import RideRequest,Cab
+from .models import RideRequest,Cab,Destinations
 from django.views.decorators.http import require_POST
-from django.db.models import Count,Sum,Exists,OuterRef
+from django.db.models import Count,Sum,Exists,OuterRef,ProtectedError
 from django.contrib import messages
 
 # Create your views here.
@@ -205,3 +205,46 @@ def dashboard(request):
     trips_with_cab = Cab.objects.filter(status = Cab.Status.OPEN,travel_date__gte=timezone.localdate(),destination = OuterRef("destination"),time_slot = OuterRef("time_slot"),travel_date = OuterRef("travel_date"))
     trips_without_cab = RideRequest.objects.filter(~Exists(trips_with_cab), status = RideRequest.Status.WAITING,travel_date__gte=timezone.localdate()).values("destination__name", "time_slot__timeSlots", "travel_date").annotate(total=Count("id")).order_by("travel_date")
     return render(request, "rides/dashboard.html",{"cabs_dispatched_today": cab_dispatched_today,"waiting_requests":waiting_requests,"free_seats":free_seats,"trips_without_cab":trips_without_cab})
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+def destinations(request):
+    destinations = Destinations.objects.filter()
+    return render(request, "rides/destinations.html",{"destinations": destinations})
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+def edit_destination(request,destination_id):
+    instanc = get_object_or_404(Destinations.objects.filter(id=destination_id))
+    form = EditorAddDestination(instance=instanc)
+    if request.method == "POST":
+        form = EditorAddDestination(request.POST,instance=instanc)
+        if(form.is_valid()):
+            filled_form = form.save(commit=False)
+            filled_form.save()
+            return redirect("destinations")
+    return render(request, "rides/edit_destination.html", {"form":form})
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+def add_destination(request):
+    form = EditorAddDestination()
+    if request.method == "POST":
+        form = EditorAddDestination(request.POST)
+        if(form.is_valid()):
+            filled_form = form.save(commit=False)
+            filled_form.save()
+            return redirect("destinations")
+    return render(request, "rides/edit_destination.html", {"form":form})
+
+@login_required
+@permission_required("rides.delete_cab", raise_exception=True)
+@require_POST
+def delete_destination(request,destination_id):
+    destination = get_object_or_404(Destinations,id = destination_id)
+    try:
+        destination.delete()
+        messages.success(request,"The destination was removed")
+    except ProtectedError:
+        messages.error(request,"This destination has cabs or requests")
+    return redirect("destinations")

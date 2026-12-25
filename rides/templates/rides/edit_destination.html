@@ -1,0 +1,16 @@
+{% extends "rides/base.html" %}
+{% block title %}{% if form.instance.pk %}Edit destination{% else %}Add a destination{% endif %} | CabPool{% endblock %}
+{% block content %}
+<h1>{% if form.instance.pk %}Edit destination{% else %}Add a destination{% endif %}</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field">
+    {{ form.name.label_tag }}
+    {{ form.name }}
+    {{ form.name.errors }}
+  </div>
+  <button type="submit">Save</button>
+  <a class="button" href="{% url 'destinations' %}">Back</a>
+</form>
+{% endblock %}
