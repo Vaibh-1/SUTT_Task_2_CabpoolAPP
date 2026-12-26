@@ -167,8 +167,9 @@ def cab_list(request):
 
 @login_required
 @permission_required("rides.delete_cab", raise_exception=True)
+@transaction.atomic
 def edit_cab(request,cab_id):
-    instanc = get_object_or_404(Cab.objects.filter(id=cab_id, status=Cab.Status.OPEN))
+    instanc = get_object_or_404(Cab.objects.filter(id=cab_id, status=Cab.Status.OPEN).select_for_update())
     form = EditorAddCab(instance=instanc)
     if request.method == "POST":
         form = EditorAddCab(request.POST,instance=instanc)
@@ -193,8 +194,9 @@ def add_cab(request):
 @login_required
 @permission_required("rides.delete_cab", raise_exception=True)
 @require_POST
+@transaction.atomic
 def delete_cab(request,cab_id):
-    cab = get_object_or_404(Cab,id = cab_id,status = Cab.Status.OPEN)
+    cab = get_object_or_404(Cab.objects.filter(id = cab_id,status = Cab.Status.OPEN).select_for_update())
     cab.delete()
     return redirect("cab_list")
 

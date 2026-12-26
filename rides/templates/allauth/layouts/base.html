@@ -1,0 +1,4 @@
+{% extends "rides/base.html" %}
+{# Replaces the plain layout that django-allauth uses for its own pages #}
+{% block title %}{% block head_title %}{% endblock %} | CabPool{% endblock %}
+{% block layout %}card-page{% endblock %}

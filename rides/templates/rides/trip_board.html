@@ -1,11 +1,13 @@
 {% extends "rides/base.html" %}
-{% block title %}Trip board{% endblock %}
+{% block title %}Trip board | CabPool{% endblock %}
 {% block content %}
 <h1>Trip board</h1>
-<p><a href="{% url 'new_ride_request' %}">Request a ride</a></p>
+<p class="actions">
+  <a class="button button-primary" href="{% url 'new_ride_request' %}">Request a ride</a>
+</p>
 
 <h2>Upcoming cabs</h2>
-<table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+<table>
   <thead>
     <tr>
       <th>Destination</th>
@@ -30,14 +32,14 @@
     </tr>
     {% empty %}
     <tr>
-      <td colspan="4">No upcoming cabs.</td>
+      <td class="empty" colspan="4">No upcoming cabs.</td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
 
 <h2>Students waiting</h2>
-<table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+<table>
   <thead>
     <tr>
       <th>Destination</th>
@@ -56,7 +58,7 @@
     </tr>
     {% empty %}
     <tr>
-      <td colspan="4">Nobody is waiting right now.</td>
+      <td class="empty" colspan="4">Nobody is waiting right now.</td>
     </tr>
     {% endfor %}
   </tbody>

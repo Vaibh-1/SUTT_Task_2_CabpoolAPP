@@ -3,14 +3,17 @@
 {% block content %}
 <h1>Find matches</h1>
 
-<p>
-  <strong>Trip:</strong> {{ cab.destination.name }}, {{ cab.travel_date|date:"j M Y" }}, {{ cab.time_slot.timeSlots }}<br>
-  <strong>Driver:</strong> {{ cab.driver_name }}<br>
-  <strong>Seats:</strong> {{ cab.seats }}
-</p>
+<dl class="card details">
+  <dt>Trip</dt>
+  <dd>{{ cab.destination.name }}, {{ cab.travel_date|date:"j M Y" }}, {{ cab.time_slot.timeSlots }}</dd>
+  <dt>Driver</dt>
+  <dd>{{ cab.driver_name }}</dd>
+  <dt>Seats</dt>
+  <dd>{{ cab.seats }}</dd>
+</dl>
 
 <h2>Who would get a seat now</h2>
-<p>This is only a preview. Nobody has been assigned yet.</p>
+<p class="note">This is only a preview. Nobody has been assigned yet.</p>
 <table>
   <thead>
     <tr>
@@ -30,18 +33,19 @@
     </tr>
     {% empty %}
     <tr>
-      <td colspan="4">Nobody is waiting for this trip.</td>
+      <td class="empty" colspan="4">Nobody is waiting for this trip.</td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
 
-<br>
-{% if matches %}
-<form method="post" action="{% url 'dispatch_cab' cab.id %}" style="display: inline">
-  {% csrf_token %}
-  <button type="submit">Dispatch this cab</button>
-</form>
-{% endif %}
-<a class="button" href="{% url 'coordinator_page' %}">Back</a>
+<div class="actions">
+  {% if matches %}
+  <form method="post" action="{% url 'dispatch_cab' cab.id %}">
+    {% csrf_token %}
+    <button type="submit">Dispatch this cab</button>
+  </form>
+  {% endif %}
+  <a class="button" href="{% url 'coordinator_page' %}">Back</a>
+</div>
 {% endblock %}

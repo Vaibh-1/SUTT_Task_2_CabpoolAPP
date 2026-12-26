@@ -2,12 +2,20 @@
 {% block title %}Dashboard | CabPool{% endblock %}
 {% block content %}
 <h1>Dashboard</h1>
-<p><a class="button" href="{% url 'coordinator_page' %}">Back to coordinator panel</a></p>
-
-<p>
-  <strong>Cabs dispatched today:</strong> {{ cabs_dispatched_today }}<br>
-  <strong>Free seats in open cabs:</strong> {{ free_seats }}
+<p class="actions">
+  <a class="button" href="{% url 'coordinator_page' %}">Back to coordinator panel</a>
 </p>
+
+<dl class="stats">
+  <div class="card">
+    <dt>Cabs dispatched today</dt>
+    <dd>{{ cabs_dispatched_today }}</dd>
+  </div>
+  <div class="card">
+    <dt>Free seats in open cabs</dt>
+    <dd>{{ free_seats }}</dd>
+  </div>
+</dl>
 
 <h2>Students waiting per trip</h2>
 <table>
@@ -29,7 +37,7 @@
     </tr>
     {% empty %}
     <tr>
-      <td colspan="4">Nobody is waiting right now.</td>
+      <td class="empty" colspan="4">Nobody is waiting right now.</td>
     </tr>
     {% endfor %}
   </tbody>
@@ -55,7 +63,7 @@
     </tr>
     {% empty %}
     <tr>
-      <td colspan="4">Every waiting trip has an open cab.</td>
+      <td class="empty" colspan="4">Every waiting trip has an open cab.</td>
     </tr>
     {% endfor %}
   </tbody>

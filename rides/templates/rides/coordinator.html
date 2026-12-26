@@ -2,14 +2,14 @@
 {% block title %}Coordinator | CabPool{% endblock %}
 {% block content %}
 <h1>Coordinator panel</h1>
-<p><a class="button" href="{% url 'cab_list' %}">Manage cabs</a><a class="button" href="{% url 'destinations' %}">Destinations</a><a class="button" href="{% url 'dashboard' %}">Dashboard</a></p>
-
-{% for message in messages %}
-<p><strong>{{ message }}</strong></p>
-{% endfor %}
+<p class="actions">
+  <a class="button" href="{% url 'cab_list' %}">Manage cabs</a>
+  <a class="button" href="{% url 'destinations' %}">Destinations</a>
+  <a class="button" href="{% url 'dashboard' %}">Dashboard</a>
+</p>
 
 <h2>Upcoming cabs</h2>
-<table>
+<table class="stack">
   <thead>
     <tr>
       <th>Driver</th>
@@ -26,21 +26,21 @@
       <td>{{ cab.destination.name }}<br><small>{{ cab.travel_date|date:"j M Y" }}, {{ cab.time_slot.timeSlots }}</small></td>
       <td>{{ cab.filled }}/{{ cab.seats }} filled</td>
       <td>₹{{ cab.fare|floatformat:2 }}</td>
-      <td>
+      <td class="nowrap">
         {% if cab.status == "OPEN" %}
         <a class="button" href="{% url 'find_matches' cab.id %}">Find matches</a>
-        <form method="post" action="{% url 'dispatch_cab' cab.id %}" style="display: inline">
+        <form class="inline" method="post" action="{% url 'dispatch_cab' cab.id %}">
           {% csrf_token %}
           <button type="submit">Dispatch</button>
         </form>
         {% else %}
-        Dispatched
+        <span class="badge">Dispatched</span>
         {% endif %}
       </td>
     </tr>
     {% empty %}
     <tr>
-      <td colspan="5">No upcoming cabs.</td>
+      <td class="empty" colspan="5">No upcoming cabs.</td>
     </tr>
     {% endfor %}
   </tbody>

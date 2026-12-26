@@ -1,11 +1,13 @@
 {% extends "rides/base.html" %}
 {% load humanize %}
-{% block title %}My requests{% endblock %}
+{% block title %}My requests | CabPool{% endblock %}
 {% block content %}
 <h1>My requests</h1>
-<p><a href="{% url 'new_ride_request' %}">Request a ride</a></p>
+<p class="actions">
+  <a class="button button-primary" href="{% url 'new_ride_request' %}">Request a ride</a>
+</p>
 
-<table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+<table class="stack">
   <thead>
     <tr>
       <th>Destination</th>
@@ -22,7 +24,7 @@
       <td>{{ ride.travel_date|date:"j M Y" }}</td>
       <td>{{ ride.time_slot.timeSlots }}</td>
       <td>
-        {{ ride.get_status_display }}
+        <span class="badge badge-{{ ride.status|lower }}">{{ ride.get_status_display }}</span>
         {% with queue=ride.waiting_order %}
           {% if queue %}
           <br><small>You are {{ queue.order_in_requests|ordinal }} of {{ queue.total_waiting_requests }}</small>
@@ -31,15 +33,15 @@
       </td>
       <td>
         {% if ride.status == "WAITING" %}
-        <a href="{% url 'edit_requests' ride.id %}" style="display: inline-block; padding: 4px 12px; border: 1px solid #555; border-radius: 4px; color: #222; text-decoration: none;">Edit</a>
+        <a class="button" href="{% url 'edit_requests' ride.id %}">Edit</a>
         {% elif ride.status == "ASSIGNED" and ride.cab_id %}
-        <a href="{% url 'my_cab' ride.cab_id %}" style="display: inline-block; padding: 4px 12px; border: 1px solid #555; border-radius: 4px; color: #222; text-decoration: none;">My cab</a>
+        <a class="button" href="{% url 'my_cab' ride.cab_id %}">My cab</a>
         {% endif %}
       </td>
     </tr>
     {% empty %}
     <tr>
-      <td colspan="5">You haven't requested any rides yet.</td>
+      <td class="empty" colspan="5">You haven't requested any rides yet.</td>
     </tr>
     {% endfor %}
   </tbody>

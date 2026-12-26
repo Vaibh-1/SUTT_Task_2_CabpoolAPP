@@ -1,0 +1,733 @@
+/* ==========================================================================
+   CabPool stylesheet: charcoal and taxi yellow
+   1. Variables        5. Buttons       9.  Messages and badges
+   2. Page             6. Cards         10. Tables
+   3. Page layouts     7. Student menu  11. Small screens
+   4. Text and links   8. Forms
+   ========================================================================== */
+
+
+/* 1. Variables
+   ========================================================================== */
+:root {
+  /* Palette */
+  --background: #121212;
+  --surface: #1C1C1C;
+  --raised: #2B2B2B;
+  --primary: #FFC93C;
+
+  /* Text and lines */
+  --text: #F3F3F1;
+  --text-secondary: #A6A6A2;
+  --text-on-primary: #1A1400;
+  --border: #2B2B2B;
+  --border-strong: #70706D;
+
+  /* Hover */
+  --primary-hover: #FFD973;
+  --raised-hover: #383838;
+
+  /* States */
+  --success: #7BD3A0;
+  --success-tint: rgba(123, 211, 160, 0.12);
+  --warning: #FFC93C;
+  --warning-tint: rgba(255, 201, 60, 0.12);
+  --error: #FF8F87;
+  --error-border: rgba(255, 143, 135, 0.4);
+  --error-tint: rgba(255, 143, 135, 0.1);
+
+  /* Shape */
+  --radius: 6px;
+  --radius-large: 12px;
+
+  /* Layout */
+  --gutter: 1.5rem;
+  --page-width: 66rem;
+
+  color-scheme: dark;
+}
+
+
+/* 2. Page
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.site-header {
+  /* Lines the logo up with the page content on wide screens */
+  padding: 1.125rem max(var(--gutter), (100% - var(--page-width)) / 2 + var(--gutter));
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.75rem;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+/* The logo mark: a small taxi checkerboard */
+.logo::before {
+  content: "";
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 4px;
+  background: repeating-conic-gradient(var(--primary) 0 25%, var(--raised) 0 50%) 0 0 / 0.75rem 0.75rem;
+}
+
+main {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 3rem var(--gutter) 5rem;
+}
+
+
+/* 3. Page layouts
+   Set by the "layout" block in a template. Pages without one are full width.
+   ========================================================================== */
+
+/* A heading and one form */
+main.form-page {
+  max-width: 31rem;
+}
+
+/* A single centred card: login, "use your BITS email" and allauth's pages */
+main.card-page {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: 26rem;
+  margin: 14vh auto 3rem;
+  padding: 2.75rem 2.25rem;
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  text-align: center;
+}
+
+.card-page h1 {
+  margin-bottom: 0.75rem;
+  font-size: 1.625rem;
+}
+
+.card-page p {
+  color: var(--text-secondary);
+}
+
+
+/* 4. Text and links
+   ========================================================================== */
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 2.75rem 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+p {
+  margin: 0 0 1.5rem;
+}
+
+/* An explanation directly under a section heading */
+.note {
+  margin: -0.5rem 0 1rem;
+  color: var(--text-secondary);
+}
+
+small {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+a {
+  color: var(--text);
+  text-decoration-color: var(--primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+hr {
+  height: 1px;
+  margin: 2rem 0;
+  border: 0;
+  background: var(--border);
+}
+
+
+/* 5. Buttons
+   button, .button-primary   main action, solid
+   .button                   secondary action or navigation, grey
+   .button-red               destructive action
+   ========================================================================== */
+button,
+.button {
+  display: inline-block;
+  padding: 0.5625rem 1.125rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--text-on-primary);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+button:hover,
+.button-primary:hover {
+  background: var(--primary-hover);
+}
+
+.button:not(.button-primary) {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.button:not(.button-primary):hover {
+  background: var(--raised-hover);
+}
+
+.button-red {
+  background: var(--error-tint);
+  color: var(--error);
+}
+
+.button-red:hover {
+  background: rgba(255, 143, 135, 0.2);
+}
+
+button:disabled,
+button:disabled:hover {
+  border-color: transparent;
+  background: var(--raised);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+/* A row of buttons, under the page title or after a table */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 0 0 1.5rem;
+}
+
+table + .actions {
+  margin: 1.5rem 0 0;
+}
+
+
+/* 6. Cards
+   ========================================================================== */
+.card {
+  margin: 0;
+  padding: 1.5rem;
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+
+dt {
+  color: var(--text-secondary);
+}
+
+dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Trip details: labels in one column, values in the other */
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.625rem 2rem;
+}
+
+/* Dashboard numbers */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin: 0;
+}
+
+.stats dd {
+  margin-top: 0.25rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+
+/* 7. Student menu
+   ========================================================================== */
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.75rem 1.5rem;
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.menu a::after {
+  content: "\2192" / "";
+  color: var(--primary);
+}
+
+.menu a:hover {
+  background: var(--raised);
+}
+
+
+/* 8. Forms
+   ========================================================================== */
+
+/* A one-button form that sits beside other buttons */
+.inline {
+  display: inline;
+}
+
+/* The label and errors take a full row each. Anything between them shares
+   a row, which keeps "+91" beside the phone number. */
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  margin-bottom: 1.25rem;
+}
+
+.field > label,
+.field > .errorlist {
+  flex: 0 0 100%;
+}
+
+.field ~ button,
+.field ~ .button {
+  margin: 0.5rem 0.375rem 0 0;
+}
+
+label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+select,
+textarea {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background-color: var(--background);
+  color: var(--text);
+  font: inherit;
+  transition: border-color 0.15s;
+}
+
+textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+select {
+  padding-right: 2.5rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23F3F3F1' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 0.875rem center;
+  background-repeat: no-repeat;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+:is(input, select, textarea):hover {
+  border-color: var(--primary);
+}
+
+:is(input, select, textarea):focus-visible {
+  border-color: var(--primary);
+  outline-width: 2px;
+  outline-offset: 0;
+}
+
+:is(input, select, textarea):disabled {
+  border-color: var(--border);
+  background-color: var(--raised);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+/* Django marks invalid inputs with aria-invalid="true" */
+[aria-invalid="true"]:is(input, select, textarea) {
+  border-color: var(--error);
+}
+
+.errorlist {
+  margin: 0;
+  padding: 0;
+  color: var(--error);
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+/* Errors about the whole form, shown above the first field */
+.errorlist.nonfield {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--error-border);
+  border-radius: var(--radius);
+  background: var(--error-tint);
+}
+
+
+/* 9. Messages and badges
+   ========================================================================== */
+
+/* Django adds the level as a class: success, error, warning or info */
+.message {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.message.success {
+  background: var(--success-tint);
+  color: var(--success);
+}
+
+.message.warning {
+  background: var(--warning-tint);
+  color: var(--warning);
+}
+
+.message.error {
+  background: var(--error-tint);
+  color: var(--error);
+}
+
+/* The second class is the ride's status in lowercase */
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.badge-assigned {
+  background: var(--success-tint);
+  color: var(--success);
+}
+
+.badge-waiting {
+  background: var(--warning-tint);
+  color: var(--warning);
+}
+
+.badge-cancel {
+  background: var(--error-tint);
+  color: var(--error);
+}
+
+
+/* 10. Tables
+   ========================================================================== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 1rem 1.25rem;
+  text-align: left;
+}
+
+:is(th, td):first-child {
+  padding-left: 0;
+}
+
+:is(th, td):last-child {
+  padding-right: 0;
+}
+
+th {
+  padding-top: 0.5rem;
+  padding-bottom: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Actions line up with the right edge of the page */
+table:has(td .button) :is(th, td):last-child {
+  text-align: right;
+}
+
+td {
+  border-top: 1px solid var(--border);
+}
+
+td:first-child {
+  font-weight: 600;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Buttons inside rows are smaller */
+td button,
+td .button {
+  margin: 0.125rem 0 0.125rem 0.25rem;
+  padding: 0.3125rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* The message shown when a table has no rows */
+td.empty {
+  padding: 1.5rem 0;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+
+/* 11. Small screens
+   ========================================================================== */
+
+/* Five-column tables run out of room first, so each row becomes a block: two
+   columns of details with the actions underneath. */
+@media (max-width: 54rem) {
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stack,
+  .stack tbody {
+    display: block;
+  }
+
+  .stack tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    padding: 1.125rem 0;
+  }
+
+  .stack tbody tr {
+    border-top: 1px solid var(--border);
+  }
+
+  .stack td {
+    padding: 0;
+    border: 0;
+  }
+
+  .stack td:nth-child(2) {
+    grid-area: 2 / 1;
+  }
+
+  .stack td:nth-child(3) {
+    grid-area: 1 / 2;
+    text-align: right;
+  }
+
+  .stack td:nth-child(4) {
+    grid-area: 2 / 2;
+    text-align: right;
+  }
+
+  .stack td:nth-child(5),
+  .stack td.empty {
+    grid-column: 1 / -1;
+  }
+
+  table.stack:has(td .button) td:nth-child(5) {
+    text-align: left;
+  }
+
+  .stack td:nth-child(5) > * {
+    margin: 0.5rem 0.25rem 0 0;
+  }
+
+  .stack .inline > button {
+    margin: 0.5rem 0 0;
+  }
+
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 1rem;
+  }
+
+  main {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+  }
+
+  main.card-page {
+    margin-top: 10vh;
+    padding: 2.25rem 1.5rem;
+  }
+
+  h1 {
+    font-size: 1.625rem;
+  }
+
+  .card-page h1 {
+    font-size: 1.5rem;
+  }
+
+  h2 {
+    margin-top: 2.25rem;
+  }
+
+  .card {
+    padding: 1.25rem;
+  }
+
+  .details {
+    column-gap: 1.25rem;
+  }
+
+  table {
+    font-size: 0.875rem;
+  }
+
+  table:not(.stack) :is(th, td) {
+    padding: 0.75rem 0.5rem;
+  }
+
+  table:not(.stack) :is(th, td):first-child {
+    padding-left: 0;
+  }
+
+  table:not(.stack) :is(th, td):last-child {
+    padding-right: 0;
+  }
+
+  .logo {
+    font-size: 1.5rem;
+  }
+
+  .menu {
+    grid-template-columns: 1fr;
+    gap: 0.625rem;
+  }
+
+  .menu a {
+    padding: 1.25rem;
+  }
+
+  td button,
+  td .button {
+    padding: 0.5rem 0.875rem;
+  }
+
+  /* Keeps "28 Dec" on one line */
+  table:not(.stack) td:nth-child(2) {
+    min-width: 4.25rem;
+  }
+}
+
+/* The narrowest phones */
+@media (max-width: 22rem) {
+  table {
+    font-size: 0.8125rem;
+  }
+
+  th {
+    font-size: 0.75rem;
+  }
+
+  table:not(.stack) :is(th, td) {
+    padding-right: 0.25rem;
+    padding-left: 0.25rem;
+  }
+
+  table:not(.stack) td:nth-child(2) {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

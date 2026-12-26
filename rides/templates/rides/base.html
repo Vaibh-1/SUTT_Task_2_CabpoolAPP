@@ -1,17 +1,23 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}CabPool{% endblock %}</title>
-  <style>
-    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 0 16px; }
-    .field { margin-bottom: 16px; }
-    label { display: block; margin-bottom: 4px; }
-    .errorlist { color: #b00020; margin: 4px 0 0; padding: 0; list-style: none; }
-  </style>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-  {% block content %}{% endblock %}
+  <header class="site-header">
+    <span class="logo">CabPool</span>
+  </header>
+
+  <main class="{% block layout %}{% endblock %}">
+    {% for message in messages %}
+    <p class="message {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>

@@ -1,17 +1,21 @@
 {% extends "rides/base.html" %}
-{% block title %}My cab{% endblock %}
+{% block title %}My cab | CabPool{% endblock %}
 {% block content %}
 <h1>My cab</h1>
 
-<p>
-  <strong>Trip:</strong> {{ cab.destination.name }}, {{ cab.travel_date|date:"j M Y" }}, {{ cab.time_slot.timeSlots }}<br>
-  <strong>Driver:</strong> {{ cab.driver_name }}<br>
-  <strong>Total fare:</strong> ₹{{ cab.fare|floatformat:2 }}<br>
-  <strong>Your share:</strong> ₹{{ fare_share|floatformat:2 }}
-</p>
+<dl class="card details">
+  <dt>Trip</dt>
+  <dd>{{ cab.destination.name }}, {{ cab.travel_date|date:"j M Y" }}, {{ cab.time_slot.timeSlots }}</dd>
+  <dt>Driver</dt>
+  <dd>{{ cab.driver_name }}</dd>
+  <dt>Total fare</dt>
+  <dd>₹{{ cab.fare|floatformat:2 }}</dd>
+  <dt>Your share</dt>
+  <dd>₹{{ fare_share|floatformat:2 }}</dd>
+</dl>
 
 <h2>Passengers</h2>
-<table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+<table>
   <thead>
     <tr>
       <th>Name</th>
@@ -22,7 +26,7 @@
     {% for passenger in passengers %}
     <tr>
       <td>{{ passenger.user.get_full_name }}{% if passenger.user == request.user %} (you){% endif %}</td>
-      <td>+91 {{ passenger.user.studentdetails.mobile_no }}</td>
+      <td class="nowrap">+91 {{ passenger.user.studentdetails.mobile_no }}</td>
     </tr>
     {% endfor %}
   </tbody>

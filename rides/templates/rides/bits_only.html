@@ -1,6 +1,13 @@
 {% extends "rides/base.html" %}
-{% block title %}Use your BITS email{% endblock %}
+{% load socialaccount %}
+{% block title %}Use your BITS email | CabPool{% endblock %}
+{% block layout %}card-page{% endblock %}
 {% block content %}
 <h1>Please use your BITS email</h1>
-<a href="/accounts/google/login/">Try again</a>
+<p>That Google account isn't a BITS Pilani one, so it can't sign in here.</p>
+{# prompt=select_account makes Google ask which account to use #}
+<form method="post" action="{% provider_login_url 'google' process='login' auth_params='prompt=select_account' %}">
+  {% csrf_token %}
+  <button type="submit">Try again</button>
+</form>
 {% endblock %}

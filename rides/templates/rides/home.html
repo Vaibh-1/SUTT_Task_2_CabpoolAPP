@@ -1,8 +1,12 @@
 {% extends "rides/base.html" %}
+{% load socialaccount %}
 {% block title %}CabPool{% endblock %}
+{% block layout %}card-page{% endblock %}
 {% block content %}
-<h1>Hello</h1>
-<a href="/accounts/google/login/?process=login">
-  <button type="button">Login with Google</button>
-</a>
+<h1>Welcome to CabPool</h1>
+<p>Sign in with your BITS email to continue.</p>
+<form method="post" action="{% provider_login_url 'google' process='login' %}">
+  {% csrf_token %}
+  <button type="submit">Login with Google</button>
+</form>
 {% endblock %}
