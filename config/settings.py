@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 from dotenv import load_dotenv
+import dj_database_url
 import os
 load_dotenv()
 
@@ -26,10 +27,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["DJANGO_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("ON_LOCAL_HOST") == "True"
 
-ALLOWED_HOSTS = []#will add when in delpoyment
+ALLOWED_HOSTS = os.environ["ALLOWED_HOSTS"].split(",")
 
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 # Application definition
 
@@ -46,11 +50,13 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
-    "allauth.socialaccount.providers.google",    
+    "allauth.socialaccount.providers.google", 
+    "anymail",   
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -83,15 +89,17 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
  
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "static_root"
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
 }
 
 
@@ -145,23 +153,14 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-if os.environ.get("EMAIL_USER"):
-    MAILERS = {
-        "default": {
-            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-            "OPTIONS": {
-                "host": "smtp.gmail.com",
-                "port": 587,
-                "use_tls": True,
-                "username": os.environ["EMAIL_USER"],
-                "password": os.environ["EMAIL_PASSWORD"],
-                "timeout": 10,
-            },
-        },
-    }
-    DEFAULT_FROM_EMAIL = f"CabPool <{os.environ['EMAIL_USER']}>"
-else:
-    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+MAILERS = {
+    "default": {
+        "BACKEND": "anymail.backends.brevo.EmailBackend",
+        "OPTIONS": {"api_key": os.environ["BrevoAPIKey"]},
+    },
+}
+DEFAULT_FROM_EMAIL = f"CabPool <{os.environ['EMAIL_USER']}>"
+
 
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
