@@ -23,12 +23,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-sesx=q89&5d#n%kx5h^d#o%86v&(rgne3_$vqc@kjr91^1*dq8'
+SECRET_KEY = os.environ["DJANGO_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = []#will add when in delpoyment
 
 
 # Application definition
@@ -60,6 +60,8 @@ MIDDLEWARE = [
     "allauth.account.middleware.AccountMiddleware",
 ]
 
+
+
 ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
@@ -79,7 +81,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-STATIC_URL = "static/"  
+ 
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 # Database
@@ -174,3 +176,5 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 
 SOCIALACCOUNT_ADAPTER = "rides.adapters.BitsOnlyAdapter" #to only let bits email log in 
+SOCIALACCOUNT_ONLY = True
+ACCOUNT_EMAIL_VERIFICATION = 'none'
