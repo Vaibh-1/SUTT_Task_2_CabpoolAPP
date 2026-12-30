@@ -56,40 +56,40 @@ Destinations 1───< Cab >───1 available_time_slots
               │ >──1 User (CASCADE)
 ```
 
-| Model | Fields | Notes |
-|---|---|---|
-| Destinations | name | Unique, ignoring upper and lower case |
-| available_time_slots | timeSlots | For example Morning, Evening |
-| Cab | driver_name, seats, destination, travel_date, time_slot, fare, status (OPEN / DISPATCHED), dispatch_time | `dispatch_time` is empty until the cab leaves |
-| RideRequest | user, destination, time_slot, travel_date, request_time, status (WAITING / ASSIGNED / CANCEL), cab | `cab` is empty until dispatch. `cab.passengers` lists a cab's requests |
-| StudentDetails | user, mobile_no, hostel, joining_year | One per student |
+| Model                | Fields                                                                                                   | Notes                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Destinations         | name                                                                                                     | Unique, Upper case and lower case are treated same not different       |
+| available_time_slots | timeSlots                                                                                                | For example Morning, Evening                                           |
+| Cab                  | driver_name, seats, destination, travel_date, time_slot, fare, status (OPEN / DISPATCHED), dispatch_time | `dispatch_time` is empty until the cab leaves                          |
+| RideRequest          | user, destination, time_slot, travel_date, request_time, status (WAITING / ASSIGNED / CANCEL), cab       | `cab` is empty until dispatch. `cab.passengers` lists a cab's requests |
+| StudentDetails       | user, mobile_no, hostel, joining_year                                                                    | One per student                                                        |
 
 ### Why this design
 
 - **Destinations and time slots are separate tables,** so names are never retyped and "delhi" can't become a second "Delhi".
 - **A RideRequest stores destination, slot and date itself,** because it waits in the queue before any cab is assigned.
-- **There is no Trip table.** A trip has no data of its own. It is only a combination of destination, date and slot, so I group by those three fields instead of keeping another table in sync.
+- **There is no Trip table.** A trip has no data of its own. It is only a combination of destination, date and slot, so I group by those three fields instead of keeping another table in sync. 
 - **Status uses choices** (TextChoices), so only fixed values are allowed.
 
 ### Rules and how they are enforced
 
-- **Year from email.** `f2026XXXX@...` means the student joined in 2026. The academic year starts in August, so before August the current year is `this year - joining year`, and from August it is one more. [check: match this to your `academic_year()`]
-- **Seniority uses the joining year.** It is read from the email and stored in `StudentDetails` when the student saves their details. It never changes, so nothing has to be updated every August, and the database can sort by it.
-- **Students past 5th year** are ranked by joining year like everyone else, so an earlier joining year is always more senior. Reason: it is one simple rule with no special case. [edit in your own words]
+- **Year from email.** `f2026XXXX@...` means the student joined in 2026. The academic year starts in August, so before August the current year is `this year - joining year`, and from August it is one more. 
+- **Seniority uses the joining year.** It is read from the email and stored in `StudentDetails` when the student saves their details. It never changes, so nothing has to be updated every August, and the database can use it to sort the requests for waiting requests().
+- **Students past 5th year** are ranked by joining year like everyone else, so an earlier joining year is always more senior. Reason: It is a simple rule and it gives a super senior a little respect.
 - **One Waiting request per trip.** A `UniqueConstraint` on (user, destination, time slot, travel date) that applies only when status is WAITING. It is in the database, so no form or script can get around it. Cancelled and assigned requests don't block a new one.
 - **No past dates.** A `no_past_date` validator on `travel_date` for both Cab and RideRequest. It runs in forms, the admin and `full_clean()`.
 
 ### Delete behaviour
 
-| Deleting | Effect | Why |
-|---|---|---|
-| Destination or time slot | `PROTECT`: blocked while cabs or requests use it | Trips should never vanish silently |
-| Cab | Its requests get `cab = NULL`, and a `pre_delete` signal sets them back to WAITING | Students return to the queue |
-| User | `CASCADE`: their requests are deleted too | A request means nothing without its student |
+| Deleting                 | Effect                                                                             | Why                                         |
+| ------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------- |
+| Destination or time slot | `PROTECT`: blocked while cabs or requests use it                                   | Trips should never vanish silently          |
+| Cab                      | Its requests get `cab = NULL`, and a `pre_delete` signal sets them back to WAITING | Students return to the queue                |
+| User                     | `CASCADE`: their requests are deleted too                                          | A request means nothing without its student |
 
 ### Loading cabs
 
-`load_cabs <file>` reads cabs from a JSON file. Bad rows (missing keys, bad values, unknown destination or slot, past date) are skipped with a message that says the row and the reason. Running it twice doesn't create duplicates. [check: say how you detect duplicates]
+`load_cabs <file>` reads cabs from a JSON file. Bad rows (missing keys, bad values, unknown destination or slot, past date) are skipped with a message that says the row and its contents with the reason. Running it twice doesn't create duplicates. [check: say how you detect duplicates]
 
 ### Admin
 
@@ -111,20 +111,22 @@ I used `django-allauth`. The app never sees the user's Google password.
 2. **Sent to Google.** The browser goes to Google with our client ID, the redirect URI, what we want to read (profile and email) and a random `state` value.
 3. **User signs in** on Google's own page.
 4. **Google sends them back** to our callback URL with a short-lived, one-time `code` and the same `state`. allauth checks that the `state` matches, so a fake callback is rejected.
-5. **Code is exchanged.** Our server sends the `code` and our client secret directly to Google and gets a token. The secret never goes through the browser.
+5. **Code is exchanged.** Our server sends the `code` and our client secret directly to Google and gets a token. The secret never goes through the browser. The client secret and the code are stored in the .env so it is not public.
 6. **We learn who they are.** allauth gets the user's name and email.
-7. **BITS check.** Our adapter checks the email before the login finishes.
+7. **BITS check.** My custom adapter takes the email and check the last part of the mail and only emails ending in "@pilani.bits-pilani.ac.in"
+   are accepted.
 8. **Logged in.** On the first sign-in a Django `User` is created. Django starts a session and gives the browser a session cookie, which is how it knows `request.user` on later pages.
 
 ### BITS accounts only
 
-`BitsOnlyAdapter` stops the login if the email does not end with `@pilani.bits-pilani.ac.in`. The check is on our server, so it can't be skipped from the browser. There is no username and password sign-up. [check: `/accounts/signup/` shows no password form]
+`BitsOnlyAdapter` stops the login if the email does not end with `@pilani.bits-pilani.ac.in`. The check is on our server, so it can't be skipped from the browser. There is no username and password sign-up. 
+As i have turned on `SOCIALACCOUNT_ONLY = True` in the settings so a person can only login through google sign in.
 
 ### Phone and hostel
 
-- Collected on first sign-in and stored in `StudentDetails`. The phone is text (10 digits, starting with 6 to 9), and the hostel is a fixed list.
+- Collected on first sign-in and stored in `StudentDetails`. The phone is text (10 digits, starting with 6 to 9), and the hostel is a fixed list already defined in the data base.
 - The view sets the user from `request.user`, so nobody can fill in details for someone else.
-- The `fill_the_details_form_first` decorator sends students without details back to the form, so they can't request a ride until it is done.
+- The `fill_the_details_form_first` is a custom decorator that sends students without details back to the form, so they can't request a ride until it is done.
 
 ### Roles
 
@@ -136,9 +138,9 @@ Roles use Django's groups and permissions, not usernames.
 | Student | Opens | 403 | Refused |
 | Coordinator | Opens [check: or blocked?] | Opens | Refused |
 
-- **Coordinators** are in a group with the `rides.delete_cab` permission. Every coordinator view checks it, including the ones that only accept POST.
+- **Coordinators** are in a group with the `rides.delete_cab` permission. Every coordinator view checks it also a user after login through google if is assigned coordinator automatically lands on the coordinator page 
 - **Superusers** are the only ones who can use the admin.
-- **Logged-out users** are sent to log in and then returned to the page they wanted. [check]
+- **Logged-out users** are sent to log in and then returned to the page they wanted. 
 - **Other students' data:** every page with an ID in the URL also checks that the request or cab belongs to the signed-in student. If not, they get a 404.
 
 ---
@@ -154,10 +156,11 @@ Roles use Django's groups and permissions, not usernames.
 | My cab | Driver, cabmates' names and phones, and the fare share |
 
 - **Queue position** is counted in the database: the number of Waiting requests ahead of you, plus one. It follows the same order as dispatch.
-- **Editing a request resets its request time,** if something changed. Reason: it is a request for a new trip, so it shouldn't jump ahead of students who already asked for that trip. [edit in your own words]
+- **Editing a request resets its request time,** If a person edits a request then the time of request is reset so he comes later in the queue so it is fair for other students waiting.
 - **No duplicates on refresh:** every successful form ends with a redirect (Post/Redirect/Get), and the database constraint is a second safety net.
-- **Phone numbers** are only shown on My cab, which gives a 404 to anyone who isn't in that cab.
-- **Shared layout:** every page extends `base.html`.
+- **Phone numbers** are only shown on My cab, if another user tries to check a cab the views code check if he has that cab assigned if not the person gets a 404 error.
+- **Shared layout:** every page extends `base.html`.\
+- **Same request Again:** The database has a unique constraint for the requests so if a person tries to make a similar requests the view catches the Integrity error and tells the user.  
 
 ---
 
@@ -165,7 +168,7 @@ Roles use Django's groups and permissions, not usernames.
 
 ### The queue
 
-`Cab.waiting_queue()` returns the Waiting requests for the cab's trip, sorted by the database: joining year first (most senior), then request time (earliest), then request ID, which settles exact ties.
+`Cab.waiting_queue()` returns the Waiting requests for the cab's trip, sorted by the database: The database is filtered according to the requirement first the most senior are given priority then if the year is same the person who requested earlier gets the priority if the request time is same then i used request id the smaller ones get ahead.
 
 ### Find Matches and Dispatch
 
@@ -175,23 +178,24 @@ Dispatch does everything in one transaction: it marks the cab as dispatched, sav
 
 ### Emails
 
-Each passenger gets their own email with the trip, driver and fare share, so students don't see each other's addresses. They are sent through Gmail **after** the transaction has finished, because:
+Each passenger gets their own email with the trip, driver and fare share. They are sent through Gmail **after** the transaction has finished, because:
 
 - if an email fails, the dispatch must not be undone, as others may already have been told their cab is confirmed;
 - the database rows shouldn't stay locked while we wait for Gmail.
 
 One failed email is logged, and the rest still go out.
+A failed email send request should not stop the cab to be dispatched.
 
 ### No double-booking
 
-**The problem:** two coordinators dispatch at the same moment. Both read "Rahul is waiting" before either has saved, so Rahul ends up in two cabs. A transaction alone doesn't stop this.
+**The problem:** two coordinators dispatch at the same moment. Both read "Rahul is waiting" before either has saved, so Rahul ends up in two cabs. 
 
-**The fix:** `select_for_update()` locks the rows it reads until the transaction ends. Dispatch takes two locks:
+**The fix:** `select_for_update()` locks the rows it reads until the work ends. Dispatch takes two locks:
 
-| Lock | Protects against |
-|---|---|
+| Lock                                                | Protects against                                                                                               |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | The cab, which is also read again from the database | Two clicks on the **same** cab. The second one waits, then sees the cab is already dispatched and does nothing |
-| The matched ride requests | Two **different** cabs for the same trip. The second one waits, then gets the next students in the queue |
+| The matched ride requests                           | Two **different** cabs for the same trip. The second one waits, then gets the next students in the queue       |
 
 Editing and cancelling a request, and editing and removing a cab, lock their row too, so they can't overwrite a dispatch that is happening at the same time.
 
@@ -200,11 +204,11 @@ Editing and cancelling a request, and editing and removing a cab, lock their row
 - **PostgreSQL** (live site) supports row locks, so the second dispatch waits a moment and then continues.
 - **SQLite** (development) ignores `select_for_update()`. It allows only one writer at a time for the whole database, so the second dispatch fails with "database is locked" and is undone. Nobody is double-booked, but that coordinator has to click again.
 
-[check: after deployment, dispatch two cabs for one trip at the same time on PostgreSQL and write what you saw]
 
 ### Managing cabs and destinations
 
 Coordinators add, edit and remove them from the panel, never the admin. The forms use the same models, so the Phase 1 rules still apply. Only open cabs can be edited or removed. A destination that is still in use can't be removed, and the coordinator sees a message saying why.
+A destination is not case sensitive so Delhi does not let delhi getting added.
 
 ### Dashboard
 
@@ -214,19 +218,25 @@ Students waiting per trip, cabs dispatched today, free seats in open cabs, and t
 
 ## Phase 5: Deployment
 
-[to write: host, how it is deployed, production settings, where the environment variables are set, how data survives a restart, and how the evaluators get coordinator access]
+I deployed the server using `render` which also hosts the `Postgres SQL` database for the site.
+
+The environment variables are set during deployment in render itself the format for which is given in the `.env.example` in the repo also there is a variable `ON_LOCAL_HOST` it should be set True if running on a local host in production this should be false it configures DEBUG to off in production and `SESSION_COOKIE_SECURE`   `CSRF_COOKIE_SECURE` to true for deployment.Also a environment variable needs to be setted up for the DATABASE_URL during deployment which tells django where to store the data.
+
+All the data sits in the postgres database in render so if i update the site or the site restarts all the data is safe and is sitting in the database i migrated the database from SQLite on my laptop to renders server.
+
+**IMPORTANT NOTE:** As I am using the free version of render the site might take a minute to load or might give a server error on opening as the server shuts itself down every 15 minutes of idle time `SORRY FOR THE INCONVINENVE`.
 
 ---
 
 ## Tricky situations
 
-1. **Cancel after preview.** The preview saves nothing. Dispatch reads the queue again, so the cancelled student is no longer in it and the next one gets the seat. If the cancel comes during the dispatch, it waits. If the dispatch gives that student a seat, the cancel gets a 404 and the seat stays theirs.
+1. **Cancel after preview.** The preview saves nothing. Dispatch reads the queue again, so the cancelled student is no longer in it and the next one gets the seat. If the cancel comes during the dispatch the row is locked during the dispatch so , it waits. If the dispatch gives that student a seat, the cancel gets a 404 and the seat stays theirs.
 
 2. **Same year, same second.** The lower request ID goes first. IDs are unique, so the database always gives the same order.
 
-3. **Editing a dispatched cab.** Not allowed. The passengers have already been emailed their fare share, and changing the seats or fare would make that wrong. The edit page gives a 404 for a dispatched cab.
+3. **Editing a dispatched cab.** Not allowed. The passengers have already been emailed their fare share, and changing the seats or fare would make that wrong. The edit page gives a 404 for a dispatched cab and the option to edit the cab is not shown to the user.
 
-4. **Deleting things.** A destination with waiting requests can't be deleted (`PROTECT`). A dispatched cab can't be removed from the coordinator panel, so students keep their ride details. If the developer deletes one in the admin, its students go back to Waiting.
+4. **Deleting things.** A destination with waiting requests can't be deleted (`PROTECT`). A dispatched cab can't be removed from the coordinator panel, so students keep their ride details. If the developer deletes one in the admin, its students go back to Waiting as it is the default.
 
 5. **No cabs left.** Requests stay in the queue as Waiting. The student still sees their position, and the trip shows on the dashboard under "Trips with no open cab", so coordinators know to add one. A new cab for that trip can pick them up straight away.
 

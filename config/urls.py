@@ -27,6 +27,7 @@ urlpatterns = [
     path("coordinator/",views.coordinator_page,name = "coordinator_page"),   
     path("after_login/",views.after_login,name = "after_login"),
     path("student_details/",views.student_login_form,name = "student_details"),
+    path("profile_student_view/",views.profile_student_view,name = "profile_student_view"),
     path("new_request/",views.new_ride_request,name = "new_ride_request"),
     path("my_requests/",views.my_requests,name = "my_requests"),
     path("my_requests/<int:request_id>/edit/", views.edit_requests, name="edit_requests"),

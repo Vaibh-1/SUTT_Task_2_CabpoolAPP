@@ -22,7 +22,6 @@ def home(request):
 def student_page(request):
     return render(request, "rides/student.html")
 
-
 @login_required
 def after_login(request):
     if request.user.has_perm("rides.delete_cab"):
@@ -50,6 +49,11 @@ def student_login_form(request):
 # STUDENT SIDE PAGES
 # 
 # NEW REQUEST
+
+@login_required
+@fill_the_details_form_first
+def profile_student_view(request):
+    return render(request, "rides/profile_student_view.html")
 
 @login_required
 @fill_the_details_form_first

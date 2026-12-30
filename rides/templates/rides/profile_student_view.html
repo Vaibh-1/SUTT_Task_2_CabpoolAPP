@@ -1,0 +1,20 @@
+{% extends "rides/base.html" %}
+{% block title %}Profile | CabPool{% endblock %}
+{% block content %}
+<h1>Profile</h1>
+
+<dl class="card details">
+  <dt>Name</dt>
+  <dd>{{ request.user.get_full_name }}</dd>
+  <dt>Email</dt>
+  <dd>{{ request.user.email }}</dd>
+  <dt>Phone</dt>
+  <dd>+91 {{ request.user.studentdetails.mobile_no }}</dd>
+  <dt>Hostel</dt>
+  <dd>{{ request.user.studentdetails.hostel }}</dd>
+</dl>
+
+<div class="actions" style="margin-top: 1.5rem">
+  <a class="button button-primary" href="{% url 'student_details' %}">Edit my details</a>
+</div>
+{% endblock %}
